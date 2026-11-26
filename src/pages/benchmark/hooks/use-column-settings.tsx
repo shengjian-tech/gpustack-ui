@@ -1,7 +1,12 @@
 import { tableSorter } from '@/config/settings';
-import { AutoTooltip, ColumnSettings, InfoColumn } from '@gpustack/core-ui';
+import {
+  AutoTooltip,
+  ColumnSettings,
+  InfoColumn,
+  StatusDot
+} from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
-import { ConfigProvider, Tag, Tooltip, Typography } from 'antd';
+import { ConfigProvider, Typography } from 'antd';
 import { createStyles } from 'antd-style';
 import dayjs from 'dayjs';
 import _, { round } from 'lodash';
@@ -10,12 +15,12 @@ import BenchmarkStateTag from '../components/benchmark-state-tag';
 import {
   LoadTypeValueMap,
   TargetModeValueMap,
-  VALIDITY_MESSAGE_KEY,
   loadTypeOptions,
-  loadValueDecimals,
   targetModeOptions
 } from '../config';
 import { BenchmarkListItem as ListItem } from '../config/types';
+import { getPrimaryResultRate } from '../utils/primary-result';
+import { getValidityWarningPresentation } from '../utils/validity-warning';
 
 const useStyles = createStyles(({ css }) => ({
   columnSettingsPopover: css`
@@ -470,13 +475,11 @@ const useColumnSettings = (options: {
       )
     },
     {
-      // Best @ — the recommended operating point (peak / max-within-SLO). The
-      // value lives on the load axis, so we spell out its unit (concurrency vs
-      // request rate) instead of a bare number.
+      // Best @ is the primary result's configured load, with the load-axis unit.
       title: renderTitle(intl.formatMessage({ id: 'benchmark.table.best' })),
       dataIndex: 'recommended_rate',
       render: (_text: number, record: ListItem) => {
-        const rate = record.recommended_rate ?? record.peak_rate;
+        const rate = getPrimaryResultRate(record);
         if (rate == null) {
           return (
             <AutoTooltip ghost minWidth={20}>
@@ -492,7 +495,7 @@ const useColumnSettings = (options: {
         });
         return (
           <AutoTooltip ghost minWidth={20}>
-            {`${round(rate, loadValueDecimals(record))} ${unit}`}
+            {`${rate} ${unit}`}
           </AutoTooltip>
         );
       }
@@ -519,31 +522,37 @@ const useColumnSettings = (options: {
         const warnings = v.warnings || [];
         if (warnings.length === 0) {
           return (
-            <Tag color="success" variant="filled">
-              {intl.formatMessage({ id: 'benchmark.detail.validity.ok' })}
-            </Tag>
+            <StatusDot
+              statusValue={{
+                status: 'success',
+                text: intl.formatMessage({ id: 'benchmark.detail.validity.ok' })
+              }}
+            />
           );
         }
-        const msgs = warnings.map((w) =>
-          intl.formatMessage(
-            { id: VALIDITY_MESSAGE_KEY[w.code] || w.code },
-            (w.params || {}) as Record<string, string | number>
-          )
-        );
+        const msgs = warnings.map((warning) => {
+          const presentation = getValidityWarningPresentation(warning, v);
+          return intl.formatMessage(
+            { id: presentation.messageId },
+            presentation.params as Record<string, string | number>
+          );
+        });
         return (
-          <Tooltip
-            title={
+          <StatusDot
+            statusValue={{
+              status: 'warning',
+              text: intl.formatMessage({
+                id: 'benchmark.table.coverage.insufficient'
+              })
+            }}
+            message={
               <ul style={{ margin: 0, paddingLeft: 16 }}>
                 {msgs.map((m, i) => (
                   <li key={i}>{m}</li>
                 ))}
               </ul>
             }
-          >
-            <Tag color="warning" variant="filled">
-              {`⚠ ${intl.formatMessage({ id: 'benchmark.table.coverage.insufficient' })}`}
-            </Tag>
-          </Tooltip>
+          />
         );
       }
     },

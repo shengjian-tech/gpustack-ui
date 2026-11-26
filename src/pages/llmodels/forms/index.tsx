@@ -44,7 +44,9 @@ import { knownCacheService } from '../services/use-query-cache-services';
 import { useQueryContextLength } from '../services/use-query-context-length';
 import { derivesNativeAnthropicApi, generateGPUIds } from '../utils';
 import { getDeploymentFormReplicas } from '../utils/deployment-lifecycle';
+import { SKIP_MODEL_EVALUATION_ENV } from '../utils/model-evaluation';
 import { clearUnsupportedPDCacheServices } from '../utils/pd-cache-services';
+import { pdEngineConfigs } from '../utils/pd-role-backends';
 import AdvanceConfig from './advance-config';
 import BasicForm from './basic';
 import PDDisaggregation, { PDEffects } from './pd-disaggregation';
@@ -232,6 +234,19 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
    * would be a render triggered by a field write.
    */
   const preservedModelFields = React.useRef<Record<string, any> | null>(null);
+  // Undefined follows the catalog. Null records an explicit deletion.
+  const catalogEvaluationOptOut = React.useRef<string | null | undefined>(
+    undefined
+  );
+
+  const recordCatalogEnvEdit = (env: FormData['env']) => {
+    const previousEnv = form.getFieldValue('env');
+    const value = env?.[SKIP_MODEL_EVALUATION_ENV];
+    if (value !== previousEnv?.[SKIP_MODEL_EVALUATION_ENV]) {
+      catalogEvaluationOptOut.current = value ?? null;
+    }
+    return env;
+  };
 
   const clearIncompatibleRoleCaches = (mode?: PDMode) => {
     const clusterId = form.getFieldValue('cluster_id');
@@ -250,6 +265,7 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
   // arrives rather than letting it sit true and re-clear on every render.
   const handlePDEffectsChange = (next: PDEffects) => {
     clearIncompatibleRoleCaches(next.modeData);
+    const env = form.getFieldValue('env');
     const loraCleared =
       next.clearModelLora && !!form.getFieldValue('lora_list')?.length;
     setPDEffects((previous) => ({
@@ -266,7 +282,9 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
         extended_kv_cache: form.getFieldValue('extended_kv_cache'),
         speculative_config: form.getFieldValue('speculative_config'),
         backend_parameters: form.getFieldValue('backend_parameters'),
-        env: form.getFieldValue('env'),
+        envBeforePD: next.clearModelScheduling
+          ? _.omit(env, [SKIP_MODEL_EVALUATION_ENV])
+          : undefined,
         lora_list: form.getFieldValue('lora_list'),
         replicas: form.getFieldValue('replicas') ?? 1
       });
@@ -292,8 +310,6 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
       // Same reason as `clearModelScheduling`: hidden-but-set would keep
       // projecting onto every role through `role_effective_model`.
       form.setFieldsValue({ backend_parameters: [] });
-      // Replace object fields so nested keys are cleared as well.
-      form.setFieldValue('env', {});
     }
     if (next.clearModelLora) {
       // PD and LoRA cannot be submitted together. Clear the hidden field and
@@ -304,9 +320,17 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
     // rather than on a transition flag, which is what keeps it to the one
     // notification that matters — the ref is non-null only after an enable.
     if (!next.enabled && preservedModelFields.current) {
-      Object.entries(preservedModelFields.current).forEach(([field, value]) => {
+      const ordinaryEnv = preservedModelFields.current.env;
+      const ordinaryFields = _.omit(preservedModelFields.current, [
+        'env',
+        'envBeforePD'
+      ]);
+      Object.entries(ordinaryFields).forEach(([field, value]) => {
         form.setFieldValue(field, value);
       });
+      if (ordinaryEnv) {
+        form.setFieldValue('env', { ...ordinaryEnv, ...env });
+      }
       preservedModelFields.current = null;
     }
     // Only when it actually differs. An unconditional write fires the form's
@@ -462,7 +486,14 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
     preservedModelFields.current = preservedModelFields.current
       ? { replicas: preservedModelFields.current.replicas }
       : null;
-    const clearPD = !PD_ELIGIBLE_BACKENDS.includes(val);
+    const nextDefaults = { ...form.getFieldsValue(true), backend: val };
+    const engineBackends = pdEngineConfigs(
+      rolesFormToPayload(nextDefaults.roles, nextDefaults),
+      nextDefaults
+    ).map((engine) => engine.backend);
+    const clearPD = !(engineBackends.length ? engineBackends : [val]).every(
+      (engineBackend) => PD_ELIGIBLE_BACKENDS.includes(engineBackend)
+    );
     if (clearPD) {
       if (preservedModelFields.current) {
         form.setFieldValue('replicas', preservedModelFields.current.replicas);
@@ -483,6 +514,12 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
     await new Promise((resolve) => {
       setTimeout(resolve, 100);
     });
+    if (clearPD && nextDefaults.roles?.length) {
+      form.setFieldValue('env', {
+        ...option?.default_env,
+        ...form.getFieldValue('env')
+      });
+    }
     form.setFieldsValue({
       ...(clearPD ? { roles: null, disaggregation: null } : {}),
       backend_version: null, // don't set default version here, let the user select it
@@ -565,16 +602,20 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
     onOk(allValues);
   };
 
-  // Shared work when the target cluster changes: refetch the GPU/backend
-  // options for the new cluster and reset the per-cluster GPU selections.
+  const catalogLoadsScopedOptions =
+    formKey === DeployFormKeyMap.CATALOG && !!onClusterChange;
+
+  // Reset per-cluster GPU selections before loading options for the new scope.
   // The schedule mode itself is kept: switching cluster must not kick a
   // vGPU-mode form back to Auto (the auto-seed fires exactly on that path).
   // The manual mode's GPU source is the exception — a Docker cluster publishes
   // no InstanceTypes, so vGPU slicing has nothing to select there and the
   // source falls back to whole cards (schedule-type hides the switch to match).
   const applyClusterScopedOptions = (value: number) => {
-    getGPUOptionList({ clusterId: value });
-    getBackendOptions({ cluster_id: value });
+    if (!catalogLoadsScopedOptions) {
+      getGPUOptionList({ clusterId: value });
+      getBackendOptions({ cluster_id: value });
+    }
     const isDocker =
       clusterList.find((item) => item.value === value)?.provider ===
       ProviderValueMap.Docker;
@@ -587,8 +628,10 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
 
   // User explicitly picked a cluster: refresh scoped options and re-evaluate.
   const handleClusterChange = async (value: number) => {
-    await onClusterChange?.(value);
     applyClusterScopedOptions(value);
+    await onClusterChange?.(value);
+    // The catalog drawer evaluates its complete spec after both lookups.
+    if (catalogLoadsScopedOptions) return;
     await new Promise((resolve) => {
       setTimeout(resolve, 150);
     });
@@ -598,21 +641,14 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
   // The basic form seeds a default cluster on open, before a model is picked.
   // Refresh scoped options for it but don't fire the evaluate request — there
   // is no model to evaluate yet.
-  const handleClusterSeed = async (value: number) => {
-    await onClusterChange?.(value);
+  const handleClusterSeed = (value: number) => {
     applyClusterScopedOptions(value);
+    return onClusterChange?.(value);
   };
 
-  /**
-   * What a role contributes to the evaluation, and nothing else.
-   *
-   * The replica count is the x and the y of xPyD, and the card selection
-   * decides what one member lands on — those two are the whole of what changes
-   * the group's footprint or whether it fits. A role's engine parameters are
-   * deliberately out, exactly as the model-level `backend_parameters` are:
-   * they are typed through, and each keystroke would otherwise cost a full
-   * group solve.
-   */
+  // Track role settings that require a fresh evaluation as soon as they
+  // change. The environment mode determines whether deployment variables
+  // participate in compatibility checks for this role.
   const rolesEvaluationSignature = (roles?: any[] | null) =>
     JSON.stringify(
       (roles || []).map((role: any) => [
@@ -620,7 +656,8 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
         role?.replicas,
         role?.gpu_selector,
         role?.gpu_type_selector,
-        role?.resources
+        role?.resources,
+        role?.env_mode
       ])
     );
 
@@ -676,12 +713,23 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
     ) {
       return;
     }
-    // A role edit only moves the answer when it moves the group's SIZE or the
-    // cards its members want; everything else in a role is typed through
-    // character by character, and evaluating a group is a whole solve over the
-    // cluster. `roles` used to sit in DO_NOT_TRIGGER_CHECK_COMPATIBILITY for
-    // that reason, which also meant changing 1P1D to 4P4D never re-evaluated.
+    // Role inputs such as engine parameters can change on every keystroke.
+    // Use the evaluation signature to avoid a full group solve while typing.
     if (fieldName === 'roles') {
+      const roleChange = Array.isArray(changedValues.roles)
+        ? changedValues.roles.find(Boolean)
+        : undefined;
+      // A cache input reports its completed write separately, even when the
+      // role's scheduling signature still reflects an earlier PD mode.
+      if (roleChange && Object.keys(roleChange).length === 1) {
+        const roleField = getFieldPaths(roleChange);
+        if (
+          roleField.startsWith('extended_kv_cache.') &&
+          DO_NOT_TRIGGER_CHECK_COMPATIBILITY.includes(roleField)
+        ) {
+          return;
+        }
+      }
       const signature = rolesEvaluationSignature(form.getFieldValue('roles'));
       if (signature === rolesSignatureRef.current) {
         return;
@@ -767,13 +815,35 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
           !!form.getFieldValue('roles')?.length ||
           !!form.getFieldValue(['disaggregation', 'mode']);
         const modelFields = _.cloneDeep(getCatalogModelFields(values));
+        const env = form.getFieldValue('env');
+        const envBeforePD = preservedModelFields.current?.envBeforePD;
+        const editedOptOut = catalogEvaluationOptOut.current;
+        const skipEvaluationValue =
+          editedOptOut === undefined
+            ? modelFields.env[SKIP_MODEL_EVALUATION_ENV]
+            : editedOptOut;
         // A new spec replaces the configuration to restore when PD turns off.
         // Missing model fields use defaults instead of inheriting the old spec.
-        preservedModelFields.current = pdActive ? modelFields : null;
+        preservedModelFields.current = pdActive
+          ? {
+              ...modelFields,
+              env: _.omit(modelFields.env, [SKIP_MODEL_EVALUATION_ENV])
+            }
+          : null;
         form.setFieldsValue(_.omit(values, Object.keys(modelFields)));
         const activeFields = pdActive
-          ? { ...getCatalogModelFields({}), placement_strategy: undefined }
+          ? {
+              ...getCatalogModelFields({}),
+              env: _.omitBy(env, (value, key) => envBeforePD?.[key] === value),
+              placement_strategy: undefined
+            }
           : modelFields;
+        activeFields.env = _.omit(activeFields.env, [
+          SKIP_MODEL_EVALUATION_ENV
+        ]);
+        if (skipEvaluationValue != null) {
+          activeFields.env[SKIP_MODEL_EVALUATION_ENV] = skipEvaluationValue;
+        }
         // Replace nested maps and cache objects; setFieldsValue deep-merges
         // them and would retain keys from the previous catalog spec.
         Object.entries(activeFields).forEach(([field, value]) => {
@@ -792,12 +862,8 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
       getFieldsValue: (all = false) => {
         return all ? form.getFieldsValue(true) : form.getFieldsValue();
       },
-      getGPUOptionList: async (params: { clusterId: number }) => {
-        return await getGPUOptionList(params);
-      },
-      getBackendOptions: async (params?: { cluster_id: number }) => {
-        return await getBackendOptions(params);
-      }
+      getGPUOptionList,
+      getBackendOptions
     };
   });
 
@@ -1064,7 +1130,16 @@ const DataForm: React.FC<DataFormProps> = forwardRef((props, ref) => {
                   id: 'models.form.tabs.advanced'
                 }),
                 forceRender: true,
-                children: <AdvanceConfig pdActive={pdEffects.enabled} />
+                children: (
+                  <AdvanceConfig
+                    pdActive={pdEffects.enabled}
+                    getEnvValueFromEvent={
+                      formKey === DeployFormKeyMap.CATALOG
+                        ? recordCatalogEnvEdit
+                        : undefined
+                    }
+                  />
+                )
               }
             ]}
           ></CollapsePanel>

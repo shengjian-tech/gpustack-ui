@@ -18,6 +18,12 @@ export interface Gpu {
 }
 
 export interface GPUDeviceItem {
+  device_index?: number;
+  device_chip_index?: number;
+  driver_version?: string;
+  runtime_version?: string;
+  power_used?: number;
+  power_limit?: number;
   uuid: string;
   name: string;
   vendor: string;
@@ -63,6 +69,11 @@ export interface Kernel {
   architecture: string;
 }
 
+export interface WorkerLabelOption {
+  key: string;
+  values: string[];
+}
+
 export interface ListItem {
   name: string;
   hostname: string;
@@ -71,6 +82,7 @@ export interface ListItem {
   state: string;
   ip: string;
   cluster_id: number;
+  kv_transfer_ifname?: string | null;
   // Denormalized from the parent cluster on the wire so per-row
   // tenant filtering works without joining.
   owner_principal_id?: number | null;
@@ -165,9 +177,14 @@ export interface ModelFileFormData {
   is_lora: boolean;
 }
 
-export interface WorkerLabelsFormData {
-  labels: Record<string, string>;
+export interface WorkerLabelsFormPayload {
   name: string;
+  labels?: Record<string, string>;
+  kv_transfer_ifname?: string | null;
+}
+
+export interface WorkerLabelsFormData extends WorkerLabelsFormPayload {
+  labels: Record<string, string>;
 }
 
 export interface WorkerLabelsUpdate {

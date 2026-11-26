@@ -16,7 +16,6 @@ import {
   GrafanaIcon,
   IconFont,
   InfoColumn,
-  LabelCell,
   ProgressBar,
   StatusTag,
   type TableColumnProps
@@ -26,6 +25,7 @@ import { Flex, Tooltip } from 'antd';
 import { useAtom, useAtomValue } from 'jotai';
 import _ from 'lodash';
 import { useEffect, useMemo, useState } from 'react';
+import WorkerLabelCell from '../components/worker-label-cell';
 import { status, WorkerStatusMap, WorkerStatusMapValue } from '../config';
 import { Filesystem, GPUDeviceItem, ListItem } from '../config/types';
 import workerCss from '../styles/worker.less';
@@ -136,14 +136,20 @@ const calcStorage = (files: Filesystem[]) => {
 };
 
 const GPUCell = ({ devices }: { devices: GPUDeviceItem[] }) => (
-  <Flex orientation="vertical" gap={4} style={{ width: '100%' }}>
+  <Flex orientation="vertical" gap={3} style={{ width: '100%' }}>
     {_.map(
       _.sortBy(devices || [], ['index']),
       (item: GPUDeviceItem, index: number) => (
         <span className="flex-center" key={index} style={{ height: 18 }}>
           <span
             className="m-r-5"
-            style={{ display: 'flex', width: 30, lineHeight: 1 }}
+            style={{
+              display: 'flex',
+              fontSize: 12,
+              width: 40,
+              lineHeight: 1,
+              justifyContent: 'flex-end'
+            }}
           >
             [{item.index}]
           </span>
@@ -185,16 +191,15 @@ const VRAMItem = ({
       <span className="flex-center" style={{ cursor: 'pointer' }}>
         <span
           className="m-r-5"
-          style={{ display: 'flex', width: 30, lineHeight: 1 }}
+          style={{
+            display: 'flex',
+            fontSize: 12,
+            width: 40,
+            lineHeight: 1,
+            justifyContent: 'flex-end'
+          }}
         >
-          <span
-            style={{
-              paddingBottom: 3,
-              borderBottom: '1px dashed var(--ant-blue-6)'
-            }}
-          >
-            [{item.index}]
-          </span>
+          <span className="dashed-underline">[{item.index}]</span>
         </span>
         <ProgressBar percent={percent} />
       </span>
@@ -217,7 +222,7 @@ const VRAMCell = ({
   loadend: boolean;
   firstLoad: boolean;
 }) => (
-  <Flex orientation="vertical" gap={4} style={{ width: '100%' }}>
+  <Flex orientation="vertical" gap={5} style={{ width: '100%' }}>
     {_.map(
       _.sortBy(devices || [], ['index']),
       (item: GPUDeviceItem, index: number) => (
@@ -271,7 +276,8 @@ const useWorkerColumns = ({
   firstLoad,
   sortOrder,
   source,
-  handleSelect
+  handleSelect,
+  onLabelFilter
 }: {
   clusterData: {
     list: Global.BaseOption<number>[];
@@ -282,6 +288,7 @@ const useWorkerColumns = ({
   firstLoad: boolean;
   sortOrder: string[];
   handleSelect: (action: string, record: ListItem) => void;
+  onLabelFilter: (label: string) => void;
 }): TableColumnProps[] => {
   const intl = useIntl();
   const systemConfig = useAtomValue(systemConfigAtom);
@@ -417,7 +424,7 @@ const useWorkerColumns = ({
           </div>
         }
       >
-        <span>
+        <span className={workerCss.versionInfo}>
           {shouldUpgrade ? (
             <IconFont
               type="icon-upgrade"
@@ -457,7 +464,14 @@ const useWorkerColumns = ({
         render: (text: string, record: ListItem) => (
           <div className={workerCss.name}>
             <AutoTooltip ghost maxWidth={200} title={text}>
-              <span className="name-text">{text}</span>
+              <a
+                href={`#/resources/workers/detail?id=${record.id}`}
+                onClick={(event) => event.stopPropagation()}
+                className="name-text"
+                style={{ color: 'var(--ant-color-primary)' }}
+              >
+                {text}
+              </a>
             </AutoTooltip>
             {renderVersionInfo(record)}
           </div>
@@ -468,7 +482,7 @@ const useWorkerColumns = ({
         dataIndex: 'labels',
         minWidth: 180,
         render: (_text: any, record: ListItem) => (
-          <LabelCell labels={record.labels} />
+          <WorkerLabelCell labels={record.labels} onFilter={onLabelFilter} />
         )
       },
       ...pluginRendered,
@@ -630,6 +644,7 @@ const useWorkerColumns = ({
     source,
     firstLoad,
     handleSelect,
+    onLabelFilter,
     pluginCols,
     // read by `setActions` (metrics entry) and `renderVersionInfo`; `pluginCols`
     // now has a pinned identity, so the memo really holds and these have to be

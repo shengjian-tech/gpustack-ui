@@ -1,4 +1,179 @@
 export default {
+  'benchmark.storage.title': 'Archive storage',
+  'benchmark.storage.used': 'Saved monitoring data',
+  'benchmark.storage.remaining': 'Available capacity',
+  'benchmark.storage.unlimited': 'Unlimited capacity',
+  'benchmark.storage.limit': 'Global capacity limit',
+  'benchmark.storage.warning': 'Storage usage has reached {threshold}%.',
+  'benchmark.storage.full':
+    'Storage capacity reached. New archive writes are paused.',
+  'benchmark.storage.belowUsage':
+    'This limit is below current usage. Existing archives remain available; new writes pause until capacity is available.',
+  'benchmark.storage.policy':
+    'All Servers share this limit. Existing history is never deleted automatically. Pending archives retry after capacity is increased or space is freed.',
+  'benchmark.storage.scope':
+    'Counts compressed Benchmark monitoring archives. Database indexes, logs and backups are excluded.',
+  'benchmark.storage.invalid':
+    'Enter a positive capacity up to 8,388,607.999999999 GiB, or select unlimited capacity.',
+  'benchmark.storage.loadFailed': 'Unable to read storage capacity.',
+  'benchmark.storage.saveFailed':
+    'Unable to save the capacity limit. Your changes have been retained.',
+  'benchmark.storage.permission':
+    'Only platform administrators can manage archive capacity.',
+  'benchmark.storage.reload': 'Retry',
+  'benchmark.monitoring.archive.capacityFull':
+    'Archiving paused · storage capacity reached',
+  'benchmark.monitoring.archive.capacityHelp':
+    'Saved monitoring remains readable. Ask a platform administrator to increase capacity or free space; archiving retries automatically.',
+  'benchmark.monitoring.runChanged':
+    'This link refers to a different Benchmark run. Open the current run to view monitoring alongside these results.',
+  'benchmark.monitoring.archive.not_archived': 'Not archived',
+  'benchmark.monitoring.archive.ready': 'Saved monitoring',
+  'benchmark.monitoring.archive.partial': 'Partial archive',
+  'benchmark.monitoring.archive.partialSamples':
+    'Saved monitoring · some source samples missing',
+  'benchmark.monitoring.archive.partialSamplesHelp':
+    'Archiving is complete. Some source metrics have gaps in their recorded samples. Client benchmark results are reported separately.',
+  'benchmark.monitoring.archive.partialSamplesBoundary':
+    'Source scrape timing and rolling rate/latency windows can leave boundary query evaluations empty. Coverage counts query evaluation points, not raw scrapes; missing points are never filled with zero.',
+  'benchmark.monitoring.archive.sampleCoverage':
+    'Current interval: lowest valid query-point coverage {observed}/{expected} ({percent}%).',
+  'benchmark.monitoring.archive.shortPhaseCoverage':
+    '{count}/{total} recorded phases do not exceed the {seconds}s rolling window; affected rate/latency trends have no complete window inside those phases.',
+  'benchmark.monitoring.archive.failed': 'Archive failed',
+  'benchmark.monitoring.archive.expired': 'Archive expired',
+  'benchmark.monitoring.archive.no_data': 'No monitoring recorded',
+  'benchmark.monitoring.archive.pending': 'Archive pending',
+  'benchmark.monitoring.archive.capturing': 'Archiving',
+  'benchmark.monitoring.archive.finalizing': 'Finalizing archive',
+  'benchmark.monitoring.archive.unavailable': 'Archive unavailable',
+  'benchmark.monitoring.archive.permission': 'No permission to retry archive',
+  'benchmark.monitoring.archive.retryFailed': 'Archive retry failed',
+  'benchmark.monitoring.archive.retry': 'Retry archive',
+  'benchmark.monitoring.archive.help':
+    'Saved monitoring replays this run and its measured phases.',
+  'benchmark.monitoring.archive.size': 'Monitoring archive size: {size}',
+  'benchmark.monitoring.archive.checkpointSize': 'Saved so far: {size}',
+  'benchmark.monitoring.archive.capturedUntil': 'Captured until',
+  'benchmark.monitoring.archive.expiresAt': 'Expires at',
+  'benchmark.monitoring.client': 'Client',
+  'benchmark.monitoring.requestLatency': 'Request latency',
+  'benchmark.monitoring.resourceDrilldownHelp':
+    'Open an accessible current Worker or GPU with this inspection range. Resource details show physical hardware history; recorded names remain the run snapshot.',
+  'benchmark.monitoring.peakSourceChanged': 'Peak source changed',
+  'benchmark.monitoring.peakSourceUnavailable': 'Peak source unavailable',
+  'benchmark.monitoring.peakComparisonDefinition':
+    'Sampled peaks include their source and time. Changes are shown only for matching sources.',
+  'benchmark.detail.slo.boundary': 'SLO boundary',
+  'benchmark.detail.slo.firstBreachLoad': 'First failing load:',
+  'benchmark.detail.slo.measurementUnavailable': 'Measurement unavailable',
+  'benchmark.detail.slo.moreTargets': '{count} additional SLO targets',
+  'benchmark.detail.slo.moreFailures': '+{count} targets not met',
+  'benchmark.detail.slo.successBelow':
+    'Success rate {actual}% is below {threshold}%',
+  'benchmark.detail.slo.allMeasuredPassed': 'All measured points met the SLO',
+  'benchmark.detail.slo.noHigherBreach': 'No higher-load SLO breach observed',
+  'benchmark.detail.configSource.fallback.title':
+    'Startup configuration not recorded',
+  'benchmark.detail.configSource.fallback.description':
+    'For {instances}, the displayed settings come from the model configuration at benchmark creation and are for reference only.',
+  'benchmark.form.multipleEndpoints.tips':
+    'This instance has multiple inference endpoints. Instance benchmarking sends requests to only one endpoint and may not measure the instance’s full performance. Consider benchmarking a route instead.',
+  'benchmark.detail.result.selectMeasuredPoint':
+    'Select measured point at {load} {unit}',
+  'benchmark.detail.metric.ttftP99': 'TTFT p99',
+  'benchmark.detail.metric.tpotP99': 'TPOT p99',
+  'benchmark.detail.metric.itlP99': 'ITL p99',
+  'benchmark.detail.statistics.p25': 'P25',
+  'benchmark.detail.statistics.p50': 'P50',
+  'benchmark.detail.statistics.p75': 'P75',
+  'benchmark.detail.statistics.p90': 'P90',
+  'benchmark.detail.stopReason.throughputGainConverged':
+    'Throughput gain convergence',
+  'benchmark.detail.stopReason.throughputGainConverged.detail':
+    'Across the last {points} refinement points, the recorded peak improved by {gain}%, below the {threshold}% threshold; refinement ended. This conclusion covers measured points only.',
+  'benchmark.detail.stopReason.throughputGainConverged.baseline':
+    'Window baseline: {throughput} tok/s @ {load} {unit}',
+  'benchmark.detail.stopReason.throughputGainConverged.best':
+    'Best recorded in the window: {throughput} tok/s @ {load} {unit}',
+  'benchmark.detail.stopReason.throughputGainConverged.range':
+    'Measured neighbors of the best point: {lower}–{upper} {unit}',
+  'benchmark.detail.stopReason.throughputGainConverged.point':
+    'Refinement point {point}: {load} {unit}, total TPS {throughput} tok/s, running best {best} tok/s',
+  'benchmark.detail.statistics.load': 'Load & throughput',
+  'benchmark.detail.statistics.latency': 'Latency',
+  'benchmark.detail.statistics.tokens': 'Request-size statistics',
+  'benchmark.detail.statistics.requestRate': 'Achieved request rate',
+  'benchmark.detail.statistics.concurrency': 'Achieved concurrency',
+  'benchmark.detail.statistics.requestsUnit': 'requests',
+  'benchmark.detail.statistics.tokensUnit': 'tokens/request',
+  'benchmark.detail.statistics.successTotal': 'Successful / total requests',
+  'benchmark.detail.statistics.requestSize': 'Request size',
+  'benchmark.detail.statistics.requestSizeNote':
+    'Input / output token distributions',
+  'benchmark.detail.statistics.load.min.tip':
+    'Lowest recorded value within this stage. Rates use event timing; concurrency counts in-flight requests.',
+  'benchmark.detail.statistics.load.max.tip':
+    'Highest recorded value within this stage. Rate spikes do not represent sustained capacity. The headline peak uses the highest stage-average total TPS.',
+  'benchmark.detail.statistics.latency.min.tip':
+    'Smallest recorded sample for this stage’s latency metric. Units follow the row label.',
+  'benchmark.detail.statistics.latency.max.tip':
+    'Largest recorded sample for this stage’s latency metric. ITL Max is the longest streamed-output gap.',
+  'benchmark.detail.statistics.tokens.min.tip':
+    'Smallest input/output token count among successful requests in this stage.',
+  'benchmark.detail.statistics.tokens.max.tip':
+    'Largest input/output token count among successful requests in this stage.',
+  'benchmark.detail.latency.scrollHint':
+    'Scroll horizontally to view all percentiles.',
+  'benchmark.detail.latency.metric': 'Metric',
+  'benchmark.detail.latency.endToEnd': 'End-to-end latency',
+  'benchmark.detail.validity.throughputDeclineGeneric':
+    'The test ended early after a sustained decline in total TPS. The SLO boundary has not been located.',
+  'benchmark.detail.validity.declineEvidence.peak':
+    'Measured peak: {tps} tok/s',
+  'benchmark.detail.validity.declineEvidence.concurrency':
+    'Concurrency {rate}: {tps} tok/s (down {drop}%)',
+  'benchmark.detail.validity.declineEvidence.rate':
+    'Target request rate {rate} req/s: {tps} tok/s (down {drop}%)',
+  'benchmark.detail.validity.declineEvidence.details':
+    'View throughput changes',
+  'benchmark.detail.marker.sloCapacity.tip':
+    'Highest measured load meeting all configured SLO targets.',
+  'benchmark.detail.marker.peakThroughput.tip':
+    'Highest recorded total TPS among measured points.',
+  'benchmark.detail.stage.measuredRate.tip':
+    'Measured successful request completions per second, based on request completion times. This is not the configured arrival rate.',
+  'benchmark.detail.stage.measuredConcurrency.tip':
+    'Measured average in-flight concurrency of successful requests, based on their start-to-completion intervals.',
+  'benchmark.detail.stage.configuredConcurrency': 'Target concurrency',
+  'benchmark.detail.stage.configuredRate': 'Target request rate',
+  'benchmark.detail.stage.measuredConcurrency': 'Achieved concurrency Avg',
+  'benchmark.detail.stage.measuredRate': 'Achieved request rate Avg',
+  'benchmark.detail.validity.throughputDecline':
+    'The test ended early after total TPS remained at least {threshold}% below the measured peak for {points} consecutive increasing-load stages. The SLO boundary has not been located.',
+  'benchmark.detail.stopReason.throughputDecline': 'Throughput decline guard',
+  'benchmark.detail.result.load': 'Result load',
+  'benchmark.detail.result.boundaryPair':
+    '{pass} {unit} met SLO; {fail} {unit} did not',
+  'benchmark.detail.result.sloConcurrency':
+    'Highest measured concurrency meeting SLO',
+  'benchmark.detail.result.sloRate':
+    'Highest measured request rate meeting SLO',
+  'benchmark.detail.result.totalPeak': 'Highest measured total throughput',
+  'benchmark.detail.result.measured': 'Measured result',
+  'benchmark.detail.result.currentMeasured': 'Current measured result',
+  'benchmark.detail.result.noSloPoint': 'No measured point met the SLO',
+  'benchmark.detail.result.boundaryLocated': 'SLO boundary located',
+  'benchmark.detail.result.boundaryUnknown': 'Higher SLO boundary not located',
+  'benchmark.detail.result.inProgress': 'Measurement in progress',
+  'benchmark.detail.result.peakFact':
+    'Peak Throughput: {throughput} tok/s @ {load} {unit}',
+  'benchmark.form.load.minimumRate':
+    'Enter a request rate of at least {min} req/s',
+  'benchmark.form.load.positiveConcurrency':
+    'Enter a positive integer concurrency',
+  'benchmark.form.load.rangeError':
+    'The upper bound must be greater than the lower bound',
   'benchmark.title': 'Benchmarks',
   'benchmark.button.add': 'Add Benchmark',
   'benchmark.button.edit': 'Edit Benchmark',
@@ -24,9 +199,13 @@ export default {
   'benchmark.form.loadType.sweep': 'Auto Sweep',
   'benchmark.form.autoTune': 'Auto-tune',
   'benchmark.form.autoTune.rate.tip':
-    'The load points measured in this run — one stage = one measured point. Auto-tune ramps the request rate automatically until output throughput stops growing (the peak), so you do not list points yourself. Switch to Manual to run a fixed list of rates.',
+    'The load axis controls requests per second. Manual runs the request rates listed in Stages; one stage is one measured load point.',
   'benchmark.form.autoTune.concurrency.tip':
-    'The load points measured in this run — one stage = one measured point. Auto-tune ramps concurrency automatically until the latency targets can no longer be met (the SLO boundary), so you do not list points yourself. Switch to Manual to run a fixed list of concurrency levels.',
+    'The load axis controls concurrent requests. Manual runs the concurrency levels listed in Stages; one stage is one measured load point.',
+  'benchmark.form.autoTune.goal.throughput':
+    'With no latency SLO targets, Auto Tune searches for peak total throughput.',
+  'benchmark.form.autoTune.goal.slo':
+    'Auto Tune searches for the highest load that meets every configured Avg/P95/P99 latency SLO target.',
   'benchmark.form.autoTune.rangeRate': 'Search Range · Request Rate (req/s)',
   'benchmark.form.autoTune.rangeFrom': 'From',
   'benchmark.form.autoTune.rateFrom': 'Rate From (req/s)',
@@ -113,6 +292,7 @@ export default {
   'benchmark.form.rate': 'Request Rate (req/s)',
   'benchmark.form.concurrency': 'Concurrency',
   'benchmark.form.stages': 'Stages',
+  'benchmark.form.load.single': 'Single run',
   'benchmark.form.stages.mode.manual': 'Manual',
   'benchmark.detail.stageLimits': 'Per-Stage Limits',
   'benchmark.form.addStage': 'Add Stage',
@@ -198,7 +378,7 @@ export default {
   'benchmark.table.tailLatency': 'Tail Latency',
   'benchmark.table.columnSettings': 'Column Settings',
   'benchmark.detail.summary.results': 'Test Results',
-  'benchmark.detail.summary.recommendation': 'Best Operating Point',
+  'benchmark.detail.summary.recommendation': 'Primary result',
   'benchmark.detail.summary.supporting': 'Detailed metrics',
   'benchmark.detail.summary.stages': 'Results by stage',
   'benchmark.detail.summary.totalStages': 'stages',
@@ -231,9 +411,9 @@ export default {
   'benchmark.detail.validity.sloNeverMet':
     'No measured point met the latency targets — the server is too slow for this SLO; lower the targets or change the deployment.',
   'benchmark.detail.validity.sloNotBinding':
-    'The latency thresholds never came into play — at the highest load measured the strictest budget was only {used}% used — while throughput had already peaked at {rate}. What limited this run was capacity, not the latency budget: {rate} is a throughput ceiling, not an SLO boundary. It is therefore the best operating point (past it, extra load only queues: no more throughput, steadily worse latency). Tighten the thresholds and re-run to locate a real SLO boundary.',
+    'The SLO boundary was not located. The search stopped after throughput plateaued near {rate}, while the highest measured load still met the latency targets. Continue the SLO search within a suitable range and budget to locate the boundary.',
   'benchmark.detail.validity.notSaturated':
-    'The best operating point is the highest measured point and nothing overloaded — the true optimum may be higher. Raise the search range (upper bound) and re-run.',
+    'The best operating point is the highest measured point, and no measured point had a request success rate below 95% — the true optimum may be higher. Raise the search range (upper bound) and re-run.',
   'benchmark.detail.validity.budgetExhausted':
     'The search exhausted its measurement budget before it finished refining the result. Raise {which, select, seconds{Max Total Duration} other{Max Test Points}} and re-run.',
   'benchmark.detail.validity.saturatedAtLowerBound':
@@ -261,8 +441,8 @@ export default {
   'benchmark.detail.requests.success': 'Successful Requests',
   'benchmark.detail.requests.failed': 'Failed Requests',
   'benchmark.detail.requests.incomplete': 'Incomplete Requests',
-  'benchmark.detail.requests.concurrency': 'Concurrency Avg',
-  'benchmark.detail.requests.concurrency.max': 'Concurrency Max',
+  'benchmark.detail.requests.concurrency': 'Achieved concurrency Avg',
+  'benchmark.detail.requests.concurrency.max': 'Achieved concurrency Max',
   'benchmark.detail.percentile.latency': 'Latency',
   'benchmark.detail.percentile.inputTokens': 'Input Tokens',
   'benchmark.detail.percentile.outputTokens': 'Output Tokens',
@@ -295,7 +475,7 @@ export default {
   'benchmark.detail.chart.sloBreached': 'SLO breached',
   'benchmark.detail.chart.success': 'Success rate',
   'benchmark.detail.reason.peakTradeoff':
-    'Pushing to the peak {rate} {unit} adds only {gain}% throughput for {cost} latency',
+    'Peak at {rate} {unit}: {gain}% total throughput, {cost} TTFT p99',
   'benchmark.detail.unit.avg': 'avg',
   'benchmark.detail.p99.ttft': 'TTFT p99',
   'benchmark.detail.p99.tpot': 'TPOT p99',
@@ -307,9 +487,9 @@ export default {
   'benchmark.detail.summary.stagesHint': 'Click any row to see its detail',
   'benchmark.detail.chart.loadSweep': 'Load sweep',
   'benchmark.detail.chart.loadSweep.note':
-    'Throughput and p99 TTFT as the load rises',
+    'Total throughput and {metric} as the load rises',
   'benchmark.detail.chart.dualAxisHint':
-    'The left axis (throughput) is linear — every gridline adds the same amount. The right axis (TTFT p99) is logarithmic — every gridline is 10x the one below it, because latency spans a thousandfold and a linear scale would hide the blow-up past the knee.',
+    'The left axis (total throughput) is linear — every gridline adds the same amount. The right axis is logarithmic for the displayed latency metric — every gridline is 10x the one below it. Read the right-axis title to identify the metric.',
   'benchmark.detail.chart.logHint':
     'Every gridline on this axis is 10x the one below it, so equal ratios read as equal distances. A linear scale would flatten the low-load stages against zero.',
   'benchmark.detail.chart.ttftDist': 'TTFT distribution',
@@ -330,7 +510,7 @@ export default {
     'Input vs output share — prefill-heavy or decode-heavy',
   'benchmark.detail.chart.concShortfall': 'Concurrency: configured vs actual',
   'benchmark.detail.chart.concShortfall.note':
-    'The two lines all but coincide, so the gap gets the red right-hand scale of its own',
+    'Shortfall = max(target concurrency − achieved mean concurrency, 0), calculated separately at each point, not accumulated. Means and gaps can be fractional; read the red line on the independent right-hand scale starting at zero.',
   'benchmark.detail.chart.efficiency': 'Efficiency curve',
   'benchmark.detail.chart.efficiency.note':
     'tok/s per in-flight request · where returns start diminishing',
@@ -347,31 +527,34 @@ export default {
     'Shown because some requests did not succeed',
   'benchmark.detail.chart.legend.shortfall': 'Shortfall',
   'benchmark.detail.chart.legend.attainment': 'Held',
-  'benchmark.detail.chart.legend.configured': 'Configured',
-  'benchmark.detail.chart.legend.achieved': 'Achieved',
-  'benchmark.detail.chart.legend.actual': 'Actual (mean)',
+  'benchmark.detail.chart.legend.configured': 'Target',
+  'benchmark.detail.chart.legend.achieved': 'Achieved Avg',
+  'benchmark.detail.chart.legend.actual': 'Achieved Avg',
   'benchmark.detail.chart.legend.generation': 'Generation',
   'benchmark.detail.chart.legend.perRequest': 'tok/s per request',
-  'benchmark.detail.chart.axis.latencyMs': 'Latency (ms)',
+  'benchmark.detail.chart.axis.latency': 'Latency',
   'benchmark.detail.chart.axis.latencySec': 'Request latency (s)',
   'benchmark.detail.chart.axis.inFlight': 'In-flight requests',
   'benchmark.detail.chart.axis.shortfall': 'Shortfall (requests)',
   'benchmark.detail.chart.axis.successRate': 'Success rate (%)',
-  'benchmark.detail.chart.axis.load.rate': 'Request rate (req/s)',
-  'benchmark.detail.chart.axis.load.concurrency': 'Concurrency (requests)',
+  'benchmark.detail.chart.axis.load.rate': 'Target request rate (req/s)',
+  'benchmark.detail.chart.axis.load.concurrency':
+    'Target concurrency (requests)',
   'benchmark.detail.chart.axis.throughput': 'Total throughput (tok/s)',
-  'benchmark.detail.chart.axis.concurrencyAvg': 'Concurrency avg (requests)',
+  'benchmark.detail.chart.axis.concurrencyAvg':
+    'Achieved concurrency Avg (requests)',
   'benchmark.detail.reason.peakTradeoffPlain':
-    'Pushing to the peak {rate} {unit} adds only {gain}% throughput',
+    'Peak at {rate} {unit}: {gain}% total throughput',
   'benchmark.detail.summary.showMore': 'Show {n} more',
   'benchmark.detail.summary.showLess': 'Show less',
   'benchmark.detail.selectedStage': 'Selected Stage',
   'benchmark.detail.showPercentiles': 'Show percentiles',
   'benchmark.detail.hidePercentiles': 'Hide percentiles',
   'benchmark.detail.status': 'Status',
-  'benchmark.detail.status.recommended': 'Best',
-  'benchmark.detail.status.peak': 'Peak',
+  'benchmark.detail.status.recommended': 'SLO Capacity',
+  'benchmark.detail.status.peak': 'Peak Throughput',
   'benchmark.detail.status.overloaded': 'Overloaded',
+  'benchmark.detail.status.declining': 'Throughput decline',
   'benchmark.detail.status.healthy': 'Healthy',
   'benchmark.state.stoppedAt': 'Stopped at {percent}%',
   'benchmark.detail.stopReason.label': 'Search ended on',
@@ -425,5 +608,155 @@ export default {
   'benchmark.form.target.route': 'Route',
   'benchmark.form.target.route.empty':
     'No route fronts a servable LLM in this cluster. Deploy a route, or measure an instance instead.',
-  'benchmark.detail.result.basic': 'Basic'
+  'benchmark.detail.result.basic': 'Basic',
+  'benchmark.monitoring.awaitingStages': 'Waiting for measured load stages',
+  'benchmark.monitoring.recordedRuntime':
+    'Engine observations for the recorded members; these may include other requests. Client stage results and resource statistics retain their measured boundaries.',
+  'benchmark.monitoring.rollingContext':
+    'Trends use a {seconds}s rolling window, which may include observations before the test or between stages.',
+  'benchmark.monitoring.measurement': 'Measurement',
+  'benchmark.monitoring.measurements': 'measurements',
+  'benchmark.monitoring.pointView': 'Measurement view',
+  'benchmark.monitoring.loadComparison': 'Load comparison',
+  'benchmark.monitoring.explorationProcess': 'Exploration process',
+  'benchmark.monitoring.loadComparisonHelp':
+    'Compare measured targets in ascending load order within each input-length workload. Monitoring retains the original samples for each measurement.',
+  'benchmark.monitoring.explorationProcessHelp':
+    'Follow the recorded execution order and search groups. Monitoring uses the real time axis; full run and stage zoom change only the displayed interval.',
+  'benchmark.monitoring.timeLegendHelp':
+    'Legend values show the last valid sample in the displayed interval; hovering or pinning shows the inspected sample.',
+  'benchmark.monitoring.highestMeasuredPass': 'Highest measured SLO pass',
+  'benchmark.monitoring.adjacentBreach': 'Nearest higher breach',
+  'benchmark.monitoring.measuredPeak': 'Measured throughput peak',
+  'benchmark.monitoring.designation.capacity': 'SLO boundary',
+  'benchmark.monitoring.designation.breach': 'Above boundary',
+  'benchmark.monitoring.search.expand': 'Expand range',
+  'benchmark.monitoring.search.refineSlo': 'Refine SLO boundary',
+  'benchmark.monitoring.search.refinePeak': 'Refine throughput range',
+  'benchmark.monitoring.search.manual': 'Manual measurements',
+  'benchmark.monitoring.search.single': 'Single measurement',
+  'benchmark.monitoring.search.probe': 'Saturation probe',
+  'benchmark.monitoring.searchHistoryHelp':
+    'Groups follow recorded measurement order and loads: new highest loads expand the range; points within the observed range refine it. Measurement numbers and monitoring times never change with sorting.',
+  'benchmark.monitoring.executionHelp':
+    'Measurements follow recorded execution order. Their numbers and monitoring times never change with sorting.',
+  'benchmark.monitoring.adjacentLoad': 'Adjacent lower load',
+  'benchmark.monitoring.previousPoint': 'Previous point',
+  'benchmark.monitoring.nextPoint': 'Next point',
+  'benchmark.monitoring.previousMeasurement': 'Previous measurement',
+  'benchmark.monitoring.nextMeasurement': 'Next measurement',
+  'benchmark.monitoring.compareAdjacentLoad': 'Compare adjacent load',
+  'benchmark.monitoring.comparePreviousMeasurement':
+    'Compare previous measurement',
+  'benchmark.monitoring.inputLength': 'Input length',
+  'benchmark.monitoring.title': 'Stages and monitoring',
+  'benchmark.monitoring.stageResults': 'Results by stage',
+  'benchmark.monitoring.stageDetails': 'Stage details',
+  'benchmark.monitoring.concurrencyUnit': 'concurrency',
+  'benchmark.monitoring.stage': 'Stage',
+  'benchmark.monitoring.selectedStage': 'Selected stage',
+  'benchmark.monitoring.resourceObservations': 'Resource observations',
+  'benchmark.monitoring.statistics': 'Benchmark statistics',
+  'benchmark.monitoring.stageComparison': 'Compare stages',
+  'benchmark.monitoring.backResults': 'Back to results',
+  'benchmark.monitoring.previous': 'Previous stage',
+  'benchmark.monitoring.next': 'Next stage',
+  'benchmark.monitoring.designation.recommended': 'Recommended',
+  'benchmark.monitoring.designation.peak': 'Peak',
+  'benchmark.monitoring.designation.declining': 'Decline',
+  'benchmark.monitoring.baseline': 'Baseline',
+  'benchmark.monitoring.custom': 'Select baseline',
+  'benchmark.monitoring.comparePrevious': 'Compare with previous stage',
+  'benchmark.monitoring.compareCharts': 'Compare on charts',
+  'benchmark.monitoring.endComparison': 'End comparison',
+  'benchmark.monitoring.comparisonDefinition':
+    'Client percentiles remain separate stage observations. Resource percentages use percentage-point changes. Missing values and zero baselines show —.',
+  'benchmark.monitoring.metric': 'Metric',
+  'benchmark.monitoring.change': 'Change',
+  'benchmark.monitoring.percentagePoints': 'pp',
+  'benchmark.monitoring.fullRun': 'Full run',
+  'benchmark.monitoring.zoomStage': 'Zoom to stage',
+  'benchmark.monitoring.curveRange': 'Chart time',
+  'benchmark.monitoring.successfulRequests': 'successful requests',
+  'benchmark.monitoring.samplingDefinition':
+    'GPU Avg and peak are sampled across associated devices. KV and CPU show sampled peaks. Memory uses the last sample inside the stage. Shared hardware may include other workloads; missing samples are never filled with zero.',
+  'benchmark.monitoring.instanceResources': 'Instance / resources',
+  'benchmark.monitoring.inference': 'Inference',
+  'benchmark.monitoring.gpuAveragePeak': 'GPU Avg / peak',
+  'benchmark.monitoring.gpuPeak': 'GPU sampled peak',
+  'benchmark.monitoring.kvPeak': 'KV sampled peak',
+  'benchmark.monitoring.cpuPeak': 'CPU sampled peak',
+  'benchmark.monitoring.waitingPeak': 'Waiting sampled peak',
+  'benchmark.monitoring.memoryEnd': 'Memory · stage end / total',
+  'benchmark.monitoring.peakAt': 'Peak time',
+  'benchmark.monitoring.highSamples': 'Samples ≥90%',
+  'benchmark.monitoring.samples': 'Sample count',
+  'benchmark.monitoring.sampling': 'Sampling',
+  'benchmark.monitoring.sampled': 'Observed samples',
+  'benchmark.monitoring.restricted': 'Resource observations are restricted',
+  'benchmark.monitoring.queryFailed': 'Monitoring query failed',
+  'benchmark.monitoring.historyNotRecorded':
+    'Monitoring associations were not recorded for this run; its original benchmark results remain available.',
+  'benchmark.monitoring.historyAssociationNotVisible':
+    'The recorded model or instances are unavailable or not visible; benchmark results remain available.',
+  'benchmark.monitoring.historyAssociationChanged':
+    'Recorded runtime associations have changed; historical monitoring cannot be attributed reliably. Benchmark results remain available.',
+  'benchmark.monitoring.noSamples': 'No samples recorded in this interval',
+  'benchmark.monitoring.noHistory': 'No monitoring history for this interval',
+  'benchmark.monitoring.partial': 'Some monitoring samples are missing',
+  'benchmark.monitoring.timingUnavailable': 'Exact stage timing is unavailable',
+  'benchmark.monitoring.sloUnset': 'SLO not configured',
+  'benchmark.monitoring.insufficient': 'Insufficient data',
+  'benchmark.monitoring.sloPass': '✓ SLO met',
+  'benchmark.monitoring.sloFail': '✕ SLO breached',
+  'benchmark.monitoring.timeline': 'Stage timeline',
+  'benchmark.monitoring.totalThroughput': 'Total throughput',
+  'benchmark.monitoring.instances': 'Instances',
+  'benchmark.monitoring.focus': 'Focus instance',
+  'benchmark.monitoring.allInstances': 'All instances',
+  'benchmark.monitoring.instanceOutput': 'Output throughput by instance',
+  'benchmark.monitoring.instanceLoad':
+    'Running and waiting requests by instance',
+  'benchmark.monitoring.associatedResources': 'Associated resources',
+  'benchmark.monitoring.participation': 'Run participation',
+  'benchmark.monitoring.noVisibleResources':
+    'No authorized resource associations',
+  'benchmark.monitoring.expandAll': 'Expand all',
+  'benchmark.monitoring.collapseAll': 'Collapse all',
+  'benchmark.monitoring.viewData': 'View data',
+  'benchmark.monitoring.backChart': 'Return to chart',
+  'benchmark.monitoring.segmentedHistory':
+    'Long-run history is shown in bounded intervals',
+  'benchmark.monitoring.samplingCoverage': 'Query evaluation coverage',
+  'benchmark.monitoring.peakDevice': 'Peak device',
+  'benchmark.monitoring.associationCaptured': 'Run associations captured',
+  'benchmark.monitoring.resourceChanged':
+    'Instance generation or resources changed',
+  'benchmark.monitoring.loading': 'Loading observations…',
+  'benchmark.monitoring.notLoaded': 'Not queried yet',
+  'benchmark.monitoring.lowerBound': 'Lower bound',
+  'benchmark.monitoring.upperBound': 'Upper bound',
+  'benchmark.monitoring.viewPhaseLatency': 'View request and phase latency',
+  'benchmark.monitoring.refreshMonitoring': 'Refresh observations',
+  'benchmark.monitoring.allMeasurements': 'All measurements',
+  'benchmark.monitoring.zoomMeasurement': 'Zoom to measurement',
+  'benchmark.monitoring.segmentCount': '{count} measurements',
+  'benchmark.monitoring.rawByLoad': 'Original monitoring · segmented by load',
+  'benchmark.monitoring.rawByTime': 'Original monitoring · actual time',
+  'benchmark.monitoring.segmentProgress':
+    'Load ascending · phase progress 0–100% · gaps between measurements',
+  'benchmark.monitoring.segmentHelp':
+    'Each measurement has equal display width, with stage progress from 0–100%. Within each segment, the original samples retain their order, values and rolling statistics window. Durations may differ: slopes across segments do not express elapsed time. Hover to inspect the same original timestamp across charts; click to pin. Zoom to a measurement to see its actual time axis.',
+  'benchmark.monitoring.segmentLegendHelp':
+    'Legend: last valid sample in the selected measurement; hover for the inspected sample.',
+  'benchmark.monitoring.untimedSegments':
+    '{count} measurements have no recorded time bounds',
+  'benchmark.monitoring.originalTime': 'Original time',
+  'benchmark.monitoring.pinnedSample': 'Pinned',
+  'benchmark.monitoring.segmentLegendReadout':
+    'Legend: last valid sample · {measurement}',
+  'benchmark.monitoring.directRouterObservation':
+    'This run connects directly to the PD Router and bypasses the GPUStack gateway. Independent ingress TTFT and request latency are not provided; client results and Router/P/D observations remain available.',
+  'benchmark.monitoring.directInstanceObservation':
+    'This run connects directly to an instance and bypasses the GPUStack gateway. Client results and instance observations remain available.'
 };

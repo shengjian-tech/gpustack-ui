@@ -1,4 +1,7 @@
 export default {
+  'menu.resources.workerDetail': 'Worker details',
+  'menu.resources.gpuDetail': 'GPU details',
+  'menu.models.deploymentDetail': 'Model detail',
   'menu.dashboard': 'Dashboard',
   'menu.playground': 'Playground',
   'menu.playground.rerank': 'Rerank',
@@ -6,6 +9,7 @@ export default {
   'menu.playground.chat': 'Chat',
   'menu.playground.speech': 'Audio',
   'menu.playground.text2images': 'Image',
+  'menu.playground.decision': 'Decision',
   'menu.playground.video': 'Video',
   'menu.compare': 'Compare',
   'menu.models': 'Model Service',

@@ -1,4 +1,184 @@
 export default {
+  'benchmark.storage.title': 'Хранилище архивов',
+  'benchmark.storage.used': 'Сохранённые данные мониторинга',
+  'benchmark.storage.remaining': 'Доступная ёмкость',
+  'benchmark.storage.unlimited': 'Без ограничения ёмкости',
+  'benchmark.storage.limit': 'Общий лимит ёмкости',
+  'benchmark.storage.warning': 'Использование достигло {threshold}%.',
+  'benchmark.storage.full':
+    'Лимит ёмкости достигнут. Новые записи приостановлены.',
+  'benchmark.storage.belowUsage':
+    'Лимит ниже текущего использования. Архивы доступны; новые записи ждут свободного места.',
+  'benchmark.storage.policy':
+    'Лимит общий для всех Server. История не удаляется автоматически. После освобождения места запись повторяется автоматически.',
+  'benchmark.storage.scope':
+    'Учитывается объём сжатых архивов мониторинга. Индексы, журналы и резервные копии базы данных учитываются отдельно.',
+  'benchmark.storage.invalid':
+    'Введите положительную ёмкость до 8,388,607.999999999 GiB или выберите отсутствие лимита.',
+  'benchmark.storage.loadFailed': 'Не удалось прочитать ёмкость хранилища.',
+  'benchmark.storage.saveFailed':
+    'Не удалось сохранить лимит. Введённые данные сохранены.',
+  'benchmark.storage.permission':
+    'Управлять ёмкостью могут только администраторы платформы.',
+  'benchmark.storage.reload': 'Повторить',
+  'benchmark.monitoring.archive.capacityFull':
+    'Архивация приостановлена · лимит ёмкости',
+  'benchmark.monitoring.archive.capacityHelp':
+    'Сохранённый мониторинг доступен. Попросите администратора освободить место. Архивация повторится автоматически.',
+  'benchmark.monitoring.runChanged':
+    'Ссылка относится к другому запуску бенчмарка. Откройте текущий запуск, чтобы просмотреть мониторинг этих результатов.',
+  'benchmark.monitoring.archive.not_archived': 'Не архивировано',
+  'benchmark.monitoring.archive.ready': 'Мониторинг сохранён',
+  'benchmark.monitoring.archive.partial': 'Частичный архив',
+  'benchmark.monitoring.archive.partialSamples':
+    'Сохранено · часть исходных выборок отсутствует',
+  'benchmark.monitoring.archive.partialSamplesHelp':
+    'Архивирование завершено. В некоторых исходных метриках есть пропуски. Результаты клиентского бенчмарка отображаются отдельно.',
+  'benchmark.monitoring.archive.partialSamplesBoundary':
+    'Время исходного сбора и скользящие окна скорости/задержки могут оставлять граничные точки запроса пустыми. Покрытие считает точки вычисления запроса, а не исходные сборы; пропуски не заменяются нулями.',
+  'benchmark.monitoring.archive.sampleCoverage':
+    'Текущий интервал: минимальное покрытие действительных точек запроса {observed}/{expected} ({percent}%).',
+  'benchmark.monitoring.archive.shortPhaseCoverage':
+    '{count}/{total} записанных фаз не превышают скользящее окно {seconds} с; соответствующие тренды скорости/задержки не имеют полного окна внутри фаз.',
+  'benchmark.monitoring.archive.failed': 'Ошибка архивации',
+  'benchmark.monitoring.archive.expired': 'Архив просрочен',
+  'benchmark.monitoring.archive.no_data': 'Данные мониторинга отсутствуют',
+  'benchmark.monitoring.archive.pending': 'Ожидание архивации',
+  'benchmark.monitoring.archive.capturing': 'Архивация',
+  'benchmark.monitoring.archive.finalizing': 'Завершение архивации',
+  'benchmark.monitoring.archive.unavailable': 'Архив недоступен',
+  'benchmark.monitoring.archive.permission': 'Нет прав на повтор архивации',
+  'benchmark.monitoring.archive.retryFailed': 'Ошибка повтора архивации',
+  'benchmark.monitoring.archive.retry': 'Повторить архивацию',
+  'benchmark.monitoring.archive.help':
+    'Сохранённый мониторинг воспроизводит этот запуск и его измеренные этапы.',
+  'benchmark.monitoring.archive.size': 'Размер архива мониторинга: {size}',
+  'benchmark.monitoring.archive.checkpointSize': 'Сохранено: {size}',
+  'benchmark.monitoring.archive.capturedUntil': 'Собрано до',
+  'benchmark.monitoring.archive.expiresAt': 'Срок хранения до',
+  'benchmark.monitoring.client': 'Клиент',
+  'benchmark.monitoring.requestLatency': 'Полная задержка запроса',
+  'benchmark.monitoring.resourceDrilldownHelp':
+    'Открыть доступный Worker или GPU с текущим интервалом. Детали показывают историю физического оборудования; имена сохранены из снимка запуска.',
+  'benchmark.monitoring.peakSourceChanged': 'Источник пика изменился',
+  'benchmark.monitoring.peakSourceUnavailable': 'Источник пика неизвестен',
+  'benchmark.monitoring.peakComparisonDefinition':
+    'Пики выборки содержат источник и время. Изменения показаны только для совпадающих источников.',
+  'benchmark.detail.slo.boundary': 'Граница SLO',
+  'benchmark.detail.slo.firstBreachLoad': 'Первая нагрузка с нарушением:',
+  'benchmark.detail.slo.measurementUnavailable': 'Данные измерения отсутствуют',
+  'benchmark.detail.slo.moreTargets': 'Дополнительные цели SLO: {count}',
+  'benchmark.detail.slo.moreFailures': 'Не выполнено ещё целей: {count}',
+  'benchmark.detail.slo.successBelow':
+    'Доля успешных запросов {actual}% ниже {threshold}%',
+  'benchmark.detail.slo.allMeasuredPassed':
+    'Все измеренные точки соответствуют SLO',
+  'benchmark.detail.slo.noHigherBreach':
+    'Нарушение SLO при более высокой нагрузке не обнаружено',
+  'benchmark.detail.configSource.fallback.title':
+    'Конфигурация запуска не сохранена',
+  'benchmark.detail.configSource.fallback.description':
+    'Для {instances} показаны настройки модели на момент создания теста. Эти настройки приведены только для справки.',
+  'benchmark.form.multipleEndpoints.tips':
+    'У этого экземпляра несколько конечных точек инференса. При тестировании экземпляра запросы отправляются только в одну из них, поэтому его полная производительность может быть не измерена. Рекомендуется тестировать маршрут.',
+  'benchmark.detail.result.selectMeasuredPoint':
+    'Выбрать измеренную точку при {load} {unit}',
+  'benchmark.detail.metric.ttftP99': 'TTFT p99',
+  'benchmark.detail.metric.tpotP99': 'TPOT p99',
+  'benchmark.detail.metric.itlP99': 'ITL p99',
+  'benchmark.detail.statistics.p25': 'P25',
+  'benchmark.detail.statistics.p50': 'P50',
+  'benchmark.detail.statistics.p75': 'P75',
+  'benchmark.detail.statistics.p90': 'P90',
+  'benchmark.detail.stopReason.throughputGainConverged':
+    'Сходимость прироста пропускной способности',
+  'benchmark.detail.stopReason.throughputGainConverged.detail':
+    'За последние {points} точки уточнения измеренный пик вырос на {gain}%, что ниже порога {threshold}%; уточнение завершено. Вывод относится только к измеренным точкам.',
+  'benchmark.detail.stopReason.throughputGainConverged.baseline':
+    'Начало окна: {throughput} ток/с при {load} {unit}',
+  'benchmark.detail.stopReason.throughputGainConverged.best':
+    'Лучшее значение в окне: {throughput} ток/с при {load} {unit}',
+  'benchmark.detail.stopReason.throughputGainConverged.range':
+    'Измеренные нагрузки по обе стороны лучшей точки: {lower}–{upper} {unit}',
+  'benchmark.detail.stopReason.throughputGainConverged.point':
+    'Точка уточнения {point}: {load} {unit}, общая TPS {throughput} ток/с, текущий максимум {best} ток/с',
+  'benchmark.detail.statistics.load': 'Нагрузка и пропускная способность',
+  'benchmark.detail.statistics.latency': 'Задержка',
+  'benchmark.detail.statistics.tokens': 'Статистика размера запросов',
+  'benchmark.detail.statistics.requestRate': 'Достигнутая частота запросов',
+  'benchmark.detail.statistics.concurrency': 'Достигнутая параллельность',
+  'benchmark.detail.statistics.requestsUnit': 'запросы',
+  'benchmark.detail.statistics.tokensUnit': 'токенов/запрос',
+  'benchmark.detail.statistics.successTotal': 'Успешные / все запросы',
+  'benchmark.detail.statistics.requestSize': 'Размер запросов',
+  'benchmark.detail.statistics.requestSizeNote':
+    'Распределения входных / выходных токенов',
+  'benchmark.detail.statistics.load.min.tip':
+    'Минимальное значение на этом этапе. Частоты вычислены по времени событий; параллельность — число выполняющихся запросов.',
+  'benchmark.detail.statistics.load.max.tip':
+    'Максимальное значение на этом этапе. Краткие всплески частоты не означают устойчивую производительность. Основной пик определяется по средней общей TPS этапов.',
+  'benchmark.detail.statistics.latency.min.tip':
+    'Минимальный образец показателя задержки на этом этапе. Единицы указаны в строке.',
+  'benchmark.detail.statistics.latency.max.tip':
+    'Максимальный образец задержки на этом этапе. ITL Max — самый длинный интервал потокового вывода.',
+  'benchmark.detail.statistics.tokens.min.tip':
+    'Минимальное число входных/выходных токенов успешных запросов на этом этапе.',
+  'benchmark.detail.statistics.tokens.max.tip':
+    'Максимальное число входных/выходных токенов успешных запросов на этом этапе.',
+  'benchmark.detail.latency.scrollHint':
+    'Прокрутите по горизонтали, чтобы увидеть все процентили',
+  'benchmark.detail.latency.metric': 'Метрика',
+  'benchmark.detail.latency.endToEnd': 'Сквозная задержка',
+  'benchmark.detail.validity.throughputDeclineGeneric':
+    'Тест завершён досрочно из-за устойчивого снижения общей TPS. Граница SLO не найдена.',
+  'benchmark.detail.validity.declineEvidence.peak':
+    'Измеренный пик: {tps} токенов/с',
+  'benchmark.detail.validity.declineEvidence.concurrency':
+    'Параллельность {rate}: {tps} токенов/с (снижение {drop}%)',
+  'benchmark.detail.validity.declineEvidence.rate':
+    'Целевая частота запросов {rate} req/s: {tps} токенов/с (снижение {drop}%)',
+  'benchmark.detail.validity.declineEvidence.details':
+    'Изменения пропускной способности',
+  'benchmark.detail.marker.sloCapacity.tip':
+    'Максимальная измеренная нагрузка, соответствующая всем заданным целям SLO.',
+  'benchmark.detail.marker.peakThroughput.tip':
+    'Максимальное значение общей TPS, зарегистрированное среди измеренных точек.',
+  'benchmark.detail.stage.measuredRate.tip':
+    'Измеренная частота успешных завершений запросов по времени завершения. Это не заданная частота поступления запросов.',
+  'benchmark.detail.stage.measuredConcurrency.tip':
+    'Измеренная средняя параллельность успешных запросов по интервалам от начала до завершения.',
+  'benchmark.detail.stage.configuredConcurrency': 'Целевая параллельность',
+  'benchmark.detail.stage.configuredRate': 'Целевая частота запросов',
+  'benchmark.detail.stage.measuredConcurrency':
+    'Достигнутая параллельность (сред.)',
+  'benchmark.detail.stage.measuredRate': 'Достигнутая частота запросов (сред.)',
+  'benchmark.detail.validity.throughputDecline':
+    'Тест завершён досрочно: на {points} последовательных этапах с возрастающей нагрузкой общая TPS была ниже измеренного пика минимум на {threshold}%. Граница SLO не найдена.',
+  'benchmark.detail.stopReason.throughputDecline':
+    'Защита при снижении пропускной способности',
+  'benchmark.detail.result.load': 'Нагрузка результата',
+  'benchmark.detail.result.boundaryPair':
+    '{pass} {unit} соответствует SLO; {fail} {unit} — нет',
+  'benchmark.detail.result.sloConcurrency':
+    'Максимальная измеренная параллельность в рамках SLO',
+  'benchmark.detail.result.sloRate':
+    'Максимальная измеренная частота запросов в рамках SLO',
+  'benchmark.detail.result.totalPeak':
+    'Максимальная измеренная общая пропускная способность',
+  'benchmark.detail.result.measured': 'Результат измерения',
+  'benchmark.detail.result.currentMeasured': 'Текущий результат измерения',
+  'benchmark.detail.result.noSloPoint':
+    'Ни одна измеренная точка не соответствует SLO',
+  'benchmark.detail.result.boundaryLocated': 'Граница SLO найдена',
+  'benchmark.detail.result.boundaryUnknown': 'Верхняя граница SLO не найдена',
+  'benchmark.detail.result.inProgress': 'Измерение выполняется',
+  'benchmark.detail.result.peakFact':
+    'Пиковая пропускная способность: {throughput} токенов/с при {load} {unit}',
+  'benchmark.form.load.minimumRate':
+    'Укажите частоту запросов не менее {min} req/s',
+  'benchmark.form.load.positiveConcurrency':
+    'Введите положительное целое число параллельных запросов',
+  'benchmark.form.load.rangeError': 'Верхняя граница должна быть больше нижней',
   'benchmark.title': 'Бенчмарки',
   'benchmark.button.add': 'Добавить бенчмарк',
   'benchmark.button.edit': 'Редактировать бенчмарк',
@@ -24,9 +204,13 @@ export default {
   'benchmark.form.loadType.sweep': 'Автоматический перебор',
   'benchmark.form.autoTune': 'Автонастройка',
   'benchmark.form.autoTune.rate.tip':
-    'Точки нагрузки, измеряемые в этом запуске: один этап = одна измеренная точка. При автонастройке частота запросов повышается автоматически, пока выходная пропускная способность не перестанет расти (пик), поэтому перечислять точки вручную не нужно. Переключитесь на «Вручную», чтобы прогнать заданный список частот.',
+    'Ось нагрузки задаёт число запросов в секунду. Ручной режим запускает частоты из списка этапов; один этап — одна измеренная точка нагрузки.',
   'benchmark.form.autoTune.concurrency.tip':
-    'Точки нагрузки, измеряемые в этом запуске: один этап = одна измеренная точка. При автонастройке параллелизм увеличивается автоматически, пока цели по задержке ещё достижимы (граница SLO), поэтому перечислять точки вручную не нужно. Переключитесь на «Вручную», чтобы прогнать заданный список уровней параллелизма.',
+    'Ось нагрузки задаёт число одновременных запросов. Ручной режим запускает уровни параллелизма из списка этапов; один этап — одна измеренная точка нагрузки.',
+  'benchmark.form.autoTune.goal.throughput':
+    'Если цели SLO задержки не заданы, автонастройка ищет пик общей пропускной способности.',
+  'benchmark.form.autoTune.goal.slo':
+    'Автонастройка ищет максимальную нагрузку, удовлетворяющую всем заданным целям SLO задержки Avg/P95/P99.',
   'benchmark.form.autoTune.rangeRate':
     'Диапазон поиска · Частота запросов (req/s)',
   'benchmark.form.autoTune.rangeFrom': 'От',
@@ -115,6 +299,7 @@ export default {
   'benchmark.form.rate': 'Частота запросов (req/s)',
   'benchmark.form.concurrency': 'Параллелизм',
   'benchmark.form.stages': 'Этапы',
+  'benchmark.form.load.single': 'Один запуск',
   'benchmark.form.stages.mode.manual': 'Вручную',
   'benchmark.detail.stageLimits': 'Лимиты по этапам',
   'benchmark.form.addStage': 'Добавить этап',
@@ -201,7 +386,7 @@ export default {
   'benchmark.table.tailLatency': 'Хвостовая задержка',
   'benchmark.table.columnSettings': 'Настройки столбцов',
   'benchmark.detail.summary.results': 'Результаты тестирования',
-  'benchmark.detail.summary.recommendation': 'Оптимальная рабочая точка',
+  'benchmark.detail.summary.recommendation': 'Основной результат',
   'benchmark.detail.summary.supporting': 'Подробные метрики',
   'benchmark.detail.summary.stages': 'Результаты по этапам',
   'benchmark.detail.summary.totalStages': 'этапов',
@@ -235,9 +420,9 @@ export default {
   'benchmark.detail.validity.sloNeverMet':
     'Ни одна измеренная точка не соответствует целевым задержкам — сервер слишком медленный для этого SLO; снизьте цели или смените развёртывание.',
   'benchmark.detail.validity.sloNotBinding':
-    'Пороги задержки ни на что не повлияли — на самой высокой измеренной нагрузке самый строгий бюджет был израсходован лишь на {used}%, а пропускная способность уже достигла максимума при {rate}. Этот запуск ограничила ёмкость, а не бюджет задержки: {rate} — это потолок пропускной способности, а не граница SLO, поэтому именно он и есть лучшая рабочая точка (выше него дополнительная нагрузка только встаёт в очередь: пропускная способность не растёт, задержка неуклонно ухудшается). Чтобы найти реальную границу SLO, ужесточите пороги и повторите тест.',
+    'Граница SLO не найдена. Поиск остановился на плато пропускной способности около {rate}, хотя максимальная измеренная нагрузка соответствовала целям задержки. Продолжите поиск SLO в подходящем диапазоне и бюджете.',
   'benchmark.detail.validity.notSaturated':
-    'Оптимальная рабочая точка — самая высокая измеренная, и перегрузки не было — истинный оптимум может быть выше. Повысьте верхнюю границу диапазона поиска и перезапустите.',
+    'Оптимальная рабочая точка — самая высокая измеренная, и ни в одной измеренной точке доля успешных запросов не была ниже 95%. Истинный оптимум может быть выше. Повысьте верхнюю границу диапазона поиска и перезапустите.',
   'benchmark.detail.validity.budgetExhausted':
     'Бюджет измерений исчерпан до завершения поиска результата. Увеличьте {which, select, seconds{максимальную общую длительность} other{максимальное число точек}} и повторите тест.',
   'benchmark.detail.validity.saturatedAtLowerBound':
@@ -265,8 +450,9 @@ export default {
   'benchmark.detail.requests.success': 'Успешные запросы',
   'benchmark.detail.requests.failed': 'Неудачные запросы',
   'benchmark.detail.requests.incomplete': 'Незавершённые запросы',
-  'benchmark.detail.requests.concurrency': 'Средний параллелизм',
-  'benchmark.detail.requests.concurrency.max': 'Максимальный параллелизм',
+  'benchmark.detail.requests.concurrency': 'Достигнутая параллельность (сред.)',
+  'benchmark.detail.requests.concurrency.max':
+    'Достигнутая параллельность (макс.)',
   'benchmark.detail.percentile.latency': 'Задержка',
   'benchmark.detail.percentile.inputTokens': 'Входные Token',
   'benchmark.detail.percentile.outputTokens': 'Выходные Token',
@@ -299,7 +485,7 @@ export default {
   'benchmark.detail.chart.sloBreached': 'Нарушение SLO',
   'benchmark.detail.chart.success': 'Доля успешных',
   'benchmark.detail.reason.peakTradeoff':
-    'Рост до пика {rate} {unit} даёт всего {gain}% пропускной способности при росте задержки на {cost}',
+    'Пик при {rate} {unit}: общая пропускная способность {gain}%, TTFT p99 {cost}',
   'benchmark.detail.unit.avg': 'сред.',
   'benchmark.detail.p99.ttft': 'TTFT p99',
   'benchmark.detail.p99.tpot': 'TPOT p99',
@@ -312,9 +498,9 @@ export default {
     'Нажмите на любую строку, чтобы увидеть детали',
   'benchmark.detail.chart.loadSweep': 'Развёртка нагрузки',
   'benchmark.detail.chart.loadSweep.note':
-    'Пропускная способность и p99 TTFT при росте нагрузки',
+    'Общая пропускная способность и {metric} при росте нагрузки',
   'benchmark.detail.chart.dualAxisHint':
-    'Левая ось (пропускная способность) линейная — каждая линия сетки добавляет одинаковую величину. Правая ось (TTFT p99) логарифмическая — каждая линия в 10 раз больше предыдущей: задержка меняется в тысячи раз, и линейная шкала скрыла бы рост после перелома.',
+    'Левая ось (общая пропускная способность) линейная — каждая линия сетки добавляет одинаковую величину. Правая ось логарифмическая для отображаемого показателя задержки — каждая линия в 10 раз больше предыдущей. Название показателя указано в заголовке правой оси.',
   'benchmark.detail.chart.logHint':
     'Каждая линия сетки по этой оси в 10 раз больше предыдущей, поэтому равные отношения дают равные расстояния. На линейной шкале этапы с низкой нагрузкой прижались бы к нулю.',
   'benchmark.detail.chart.ttftDist': 'Распределение TTFT',
@@ -336,7 +522,7 @@ export default {
   'benchmark.detail.chart.concShortfall':
     'Параллельность: заданная и фактическая',
   'benchmark.detail.chart.concShortfall.note':
-    'Линии практически совпадают, поэтому разрыв показан на отдельной красной шкале справа',
+    'Недобор = max(целевая параллельность − фактическая средняя параллельность, 0). Рассчитывается отдельно для каждой точки, без накопления. Среднее и недобор могут быть дробными; красная линия читается по независимой правой шкале от нуля.',
   'benchmark.detail.chart.efficiency': 'Кривая эффективности',
   'benchmark.detail.chart.efficiency.note':
     'tok/s на один активный запрос · начало убывающей отдачи',
@@ -353,33 +539,35 @@ export default {
     'Показано, потому что часть запросов не удалась',
   'benchmark.detail.chart.legend.shortfall': 'Дефицит',
   'benchmark.detail.chart.legend.attainment': 'Достигнуто',
-  'benchmark.detail.chart.legend.configured': 'Задано',
-  'benchmark.detail.chart.legend.achieved': 'Достигнуто',
+  'benchmark.detail.chart.legend.configured': 'Целевая',
+  'benchmark.detail.chart.legend.achieved': 'Факт (сред.)',
   'benchmark.detail.chart.legend.actual': 'Факт (сред.)',
   'benchmark.detail.chart.legend.generation': 'Генерация',
   'benchmark.detail.chart.legend.perRequest': 'tok/s на запрос',
-  'benchmark.detail.chart.axis.latencyMs': 'Задержка (мс)',
+  'benchmark.detail.chart.axis.latency': 'Задержка',
   'benchmark.detail.chart.axis.latencySec': 'Задержка запроса (с)',
   'benchmark.detail.chart.axis.inFlight': 'Активные запросы',
   'benchmark.detail.chart.axis.shortfall': 'Дефицит (запросы)',
   'benchmark.detail.chart.axis.successRate': 'Успешность (%)',
-  'benchmark.detail.chart.axis.load.rate': 'Частота запросов (req/s)',
-  'benchmark.detail.chart.axis.load.concurrency': 'Параллельность (запросы)',
+  'benchmark.detail.chart.axis.load.rate': 'Целевая частота запросов (req/s)',
+  'benchmark.detail.chart.axis.load.concurrency':
+    'Целевая параллельность (запросы)',
   'benchmark.detail.chart.axis.throughput':
-    'Общая пропускная способность (tok/s)',
+    'Общая пропускная способность (токенов/с)',
   'benchmark.detail.chart.axis.concurrencyAvg':
-    'Средняя параллельность (запросы)',
+    'Достигнутая параллельность (сред.) (запросы)',
   'benchmark.detail.reason.peakTradeoffPlain':
-    'Рост до пика {rate} {unit} даёт всего {gain}% пропускной способности',
+    'Пик при {rate} {unit}: общая пропускная способность {gain}%',
   'benchmark.detail.summary.showMore': 'Показать ещё {n}',
   'benchmark.detail.summary.showLess': 'Свернуть',
   'benchmark.detail.selectedStage': 'Выбранный этап',
   'benchmark.detail.showPercentiles': 'Показать перцентили',
   'benchmark.detail.hidePercentiles': 'Скрыть перцентили',
   'benchmark.detail.status': 'Статус',
-  'benchmark.detail.status.recommended': 'Оптимум',
-  'benchmark.detail.status.peak': 'Пик',
+  'benchmark.detail.status.recommended': 'Ёмкость SLO',
+  'benchmark.detail.status.peak': 'Пиковая пропускная способность',
   'benchmark.detail.status.overloaded': 'Перегрузка',
+  'benchmark.detail.status.declining': 'Снижение пропускной способности',
   'benchmark.detail.status.healthy': 'Норма',
   'benchmark.state.stoppedAt': 'Остановлено на {percent}%',
   'benchmark.detail.stopReason.label': 'Поиск остановлен на',
@@ -434,5 +622,159 @@ export default {
   'benchmark.detail.targetMode.route': 'Маршрут (развёртывание) · {route}',
   'benchmark.form.target.route': 'Маршрут',
   'benchmark.form.target.route.empty':
-    'В этом кластере нет маршрута, ведущего к работающей LLM. Разверните маршрут или измерьте экземпляр.'
+    'В этом кластере нет маршрута, ведущего к работающей LLM. Разверните маршрут или измерьте экземпляр.',
+  'benchmark.monitoring.awaitingStages': 'Ожидание результатов этапов нагрузки',
+  'benchmark.monitoring.recordedRuntime':
+    'Наблюдения движка для записанных участников могут включать другие запросы. Результаты клиента и статистика ресурсов сохраняют свои интервалы измерения.',
+  'benchmark.monitoring.rollingContext':
+    'Тренды используют скользящее окно {seconds}s и могут включать наблюдения до теста или между этапами.',
+  'benchmark.monitoring.measurement': 'Измерение',
+  'benchmark.monitoring.measurements': 'измерений',
+  'benchmark.monitoring.pointView': 'Вид измерений',
+  'benchmark.monitoring.loadComparison': 'Сравнение нагрузок',
+  'benchmark.monitoring.explorationProcess': 'Процесс поиска',
+  'benchmark.monitoring.loadComparisonHelp':
+    'Сравнение измеренных целей по возрастанию нагрузки при одинаковой длине входа. Для каждого измерения сохраняются исходные отсчёты мониторинга.',
+  'benchmark.monitoring.explorationProcessHelp':
+    'Измерения показаны в записанном порядке выполнения и по группам поиска. Мониторинг использует реальную ось времени; полный запуск и масштаб этапа меняют только отображаемый интервал.',
+  'benchmark.monitoring.timeLegendHelp':
+    'Легенда показывает последний действительный отсчёт отображаемого интервала; при наведении или фиксации курсора — выбранный отсчёт.',
+  'benchmark.monitoring.highestMeasuredPass':
+    'Максимальная измеренная нагрузка с SLO',
+  'benchmark.monitoring.adjacentBreach': 'Ближайшее превышение',
+  'benchmark.monitoring.measuredPeak': 'Измеренный пик пропускной способности',
+  'benchmark.monitoring.designation.capacity': 'Граница SLO',
+  'benchmark.monitoring.designation.breach': 'Выше границы',
+  'benchmark.monitoring.search.expand': 'Расширение диапазона',
+  'benchmark.monitoring.search.refineSlo': 'Уточнение границы SLO',
+  'benchmark.monitoring.search.refinePeak':
+    'Уточнение диапазона пропускной способности',
+  'benchmark.monitoring.search.manual': 'Ручные измерения',
+  'benchmark.monitoring.search.single': 'Одно измерение',
+  'benchmark.monitoring.search.probe': 'Проверка насыщения',
+  'benchmark.monitoring.searchHistoryHelp':
+    'Группы основаны на порядке измерений и нагрузках: новый максимум расширяет диапазон, а точки внутри известного диапазона уточняют его. Сортировка не меняет номера и время мониторинга.',
+  'benchmark.monitoring.executionHelp':
+    'Измерения показаны в записанном порядке выполнения. Сортировка не меняет номера и время мониторинга.',
+  'benchmark.monitoring.adjacentLoad': 'Ближайшая меньшая нагрузка',
+  'benchmark.monitoring.previousPoint': 'Предыдущая точка',
+  'benchmark.monitoring.nextPoint': 'Следующая точка',
+  'benchmark.monitoring.previousMeasurement': 'Предыдущее измерение',
+  'benchmark.monitoring.nextMeasurement': 'Следующее измерение',
+  'benchmark.monitoring.compareAdjacentLoad': 'Сравнить соседнюю нагрузку',
+  'benchmark.monitoring.comparePreviousMeasurement':
+    'Сравнить предыдущее измерение',
+  'benchmark.monitoring.inputLength': 'Длина входа',
+  'benchmark.monitoring.title': 'Этапы и мониторинг',
+  'benchmark.monitoring.stageResults': 'Результаты по этапам',
+  'benchmark.monitoring.stageDetails': 'Детали этапа',
+  'benchmark.monitoring.concurrencyUnit': 'одновременно',
+  'benchmark.monitoring.stage': 'Этап',
+  'benchmark.monitoring.selectedStage': 'Выбранный этап',
+  'benchmark.monitoring.resourceObservations': 'Наблюдения ресурсов',
+  'benchmark.monitoring.statistics': 'Статистика теста',
+  'benchmark.monitoring.stageComparison': 'Сравнение этапов',
+  'benchmark.monitoring.backResults': 'Назад к результатам',
+  'benchmark.monitoring.previous': 'Предыдущий этап',
+  'benchmark.monitoring.next': 'Следующий этап',
+  'benchmark.monitoring.designation.recommended': 'Рекомендуется',
+  'benchmark.monitoring.designation.peak': 'Пик',
+  'benchmark.monitoring.designation.declining': 'Спад',
+  'benchmark.monitoring.baseline': 'Базовый этап',
+  'benchmark.monitoring.custom': 'Выбрать базовый этап',
+  'benchmark.monitoring.comparePrevious': 'Сравнить с предыдущим этапом',
+  'benchmark.monitoring.compareCharts': 'Сравнить на графиках',
+  'benchmark.monitoring.endComparison': 'Завершить сравнение',
+  'benchmark.monitoring.comparisonDefinition':
+    'Клиентские перцентили остаются отдельными наблюдениями этапов. Проценты ресурсов сравниваются в процентных пунктах. Пропуски и нулевая база отображаются как —.',
+  'benchmark.monitoring.metric': 'Метрика',
+  'benchmark.monitoring.change': 'Изменение',
+  'benchmark.monitoring.percentagePoints': 'п.п.',
+  'benchmark.monitoring.fullRun': 'Весь тест',
+  'benchmark.monitoring.zoomStage': 'Увеличить этап',
+  'benchmark.monitoring.curveRange': 'Время графика',
+  'benchmark.monitoring.successfulRequests': 'успешных запросов',
+  'benchmark.monitoring.samplingDefinition':
+    'Среднее и пик GPU вычисляются по выборкам связанных устройств. KV и CPU показывают пики, память — последнюю выборку этапа. Общие ресурсы могут включать другие нагрузки. Пропуски не заменяются нулём.',
+  'benchmark.monitoring.instanceResources': 'Экземпляр / ресурсы',
+  'benchmark.monitoring.inference': 'Инференс',
+  'benchmark.monitoring.gpuAveragePeak': 'GPU среднее / пик',
+  'benchmark.monitoring.gpuPeak': 'Пик выборок GPU',
+  'benchmark.monitoring.kvPeak': 'Пик выборок KV',
+  'benchmark.monitoring.cpuPeak': 'Пик выборок CPU',
+  'benchmark.monitoring.waitingPeak': 'Пик ожидающих запросов',
+  'benchmark.monitoring.memoryEnd': 'Память · конец этапа / всего',
+  'benchmark.monitoring.peakAt': 'Время пика',
+  'benchmark.monitoring.highSamples': 'Выборки ≥90%',
+  'benchmark.monitoring.samples': 'Число выборок',
+  'benchmark.monitoring.sampling': 'Состояние выборок',
+  'benchmark.monitoring.sampled': 'Есть выборки',
+  'benchmark.monitoring.restricted': 'Доступ к ресурсам ограничен',
+  'benchmark.monitoring.queryFailed': 'Ошибка запроса мониторинга',
+  'benchmark.monitoring.historyNotRecorded':
+    'Для этого запуска не сохранены связи с объектами мониторинга. Исходные результаты теста доступны.',
+  'benchmark.monitoring.historyAssociationNotVisible':
+    'Записанная модель или экземпляры недоступны или невидимы. Результаты теста доступны.',
+  'benchmark.monitoring.historyAssociationChanged':
+    'Записанные связи ресурсов изменились, поэтому история мониторинга недоступна. Результаты теста доступны.',
+  'benchmark.monitoring.noSamples':
+    'В выбранном интервале нет записанных измерений',
+  'benchmark.monitoring.noHistory': 'Нет истории за этот период',
+  'benchmark.monitoring.partial': 'Некоторые выборки отсутствуют',
+  'benchmark.monitoring.timingUnavailable': 'Точное время этапа недоступно',
+  'benchmark.monitoring.sloUnset': 'SLO не задан',
+  'benchmark.monitoring.insufficient': 'Недостаточно данных',
+  'benchmark.monitoring.sloPass': '✓ SLO выполнен',
+  'benchmark.monitoring.sloFail': '✕ SLO нарушен',
+  'benchmark.monitoring.timeline': 'Временная шкала этапов',
+  'benchmark.monitoring.totalThroughput': 'Общая пропускная способность',
+  'benchmark.monitoring.instances': 'Экземпляры',
+  'benchmark.monitoring.focus': 'Выделить экземпляр',
+  'benchmark.monitoring.allInstances': 'Все экземпляры',
+  'benchmark.monitoring.instanceOutput': 'Выходной поток по экземплярам',
+  'benchmark.monitoring.instanceLoad':
+    'Активные и ожидающие запросы по экземплярам',
+  'benchmark.monitoring.associatedResources': 'Связанные ресурсы',
+  'benchmark.monitoring.participation': 'Участие в тесте',
+  'benchmark.monitoring.noVisibleResources': 'Нет доступных связей ресурсов',
+  'benchmark.monitoring.expandAll': 'Развернуть всё',
+  'benchmark.monitoring.collapseAll': 'Свернуть всё',
+  'benchmark.monitoring.viewData': 'Показать данные',
+  'benchmark.monitoring.backChart': 'Вернуться к графику',
+  'benchmark.monitoring.segmentedHistory':
+    'История длинного теста показана по интервалам',
+  'benchmark.monitoring.samplingCoverage': 'Покрытие точек оценки запроса',
+  'benchmark.monitoring.peakDevice': 'Устройство на пике',
+  'benchmark.monitoring.associationCaptured': 'Связи теста сохранены',
+  'benchmark.monitoring.resourceChanged':
+    'Поколение экземпляра или ресурсы изменены',
+  'benchmark.monitoring.loading': 'Загрузка наблюдений…',
+  'benchmark.monitoring.notLoaded': 'Ещё не запрошено',
+  'benchmark.monitoring.lowerBound': 'Нижняя граница',
+  'benchmark.monitoring.upperBound': 'Верхняя граница',
+  'benchmark.monitoring.viewPhaseLatency':
+    'Показать задержки запросов и этапов',
+  'benchmark.monitoring.refreshMonitoring': 'Обновить наблюдения',
+  'benchmark.monitoring.allMeasurements': 'Все измерения',
+  'benchmark.monitoring.zoomMeasurement': 'Увеличить измерение',
+  'benchmark.monitoring.segmentCount': '{count} измерений',
+  'benchmark.monitoring.rawByLoad':
+    'Исходный мониторинг · сегменты по нагрузке',
+  'benchmark.monitoring.rawByTime': 'Исходный мониторинг · реальное время',
+  'benchmark.monitoring.segmentProgress':
+    'Нагрузка по возрастанию · прогресс этапа 0–100% · разрывы между измерениями',
+  'benchmark.monitoring.segmentHelp':
+    'Измерения показаны равными по ширине сегментами. Порядок отсчётов, значения и скользящее окно статистики сохраняются. Длительности могут отличаться: наклон между сегментами не отражает прошедшее время. Наведение связывает исходное время на графиках; щелчок фиксирует курсор. Увеличение измерения возвращает реальную временную ось.',
+  'benchmark.monitoring.segmentLegendHelp':
+    'Легенда: последний допустимый отсчёт выбранного измерения; при наведении — просматриваемый отсчёт.',
+  'benchmark.monitoring.untimedSegments':
+    'Для {count} измерений не записаны временные границы',
+  'benchmark.monitoring.originalTime': 'Исходное время',
+  'benchmark.monitoring.pinnedSample': 'Закреплено',
+  'benchmark.monitoring.segmentLegendReadout':
+    'Легенда: последний допустимый отсчёт · {measurement}',
+  'benchmark.monitoring.directRouterObservation':
+    'Запуск обращается напрямую к PD Router, минуя шлюз GPUStack. Отдельные TTFT и длительность запроса на входе не предоставляются; результаты клиента и наблюдения Router/P/D доступны.',
+  'benchmark.monitoring.directInstanceObservation':
+    'Запуск обращается напрямую к экземпляру, минуя шлюз GPUStack. Результаты клиента и наблюдения экземпляра доступны.'
 };

@@ -1,4 +1,172 @@
 export default {
+  'benchmark.storage.title': 'アーカイブストレージ',
+  'benchmark.storage.used': '保存済みの監視データ',
+  'benchmark.storage.remaining': '利用可能容量',
+  'benchmark.storage.unlimited': '容量無制限',
+  'benchmark.storage.limit': '全体の容量上限',
+  'benchmark.storage.warning': '使用量が {threshold}% に達しました。',
+  'benchmark.storage.full':
+    '容量上限に達したため、新しい保存を一時停止しています。',
+  'benchmark.storage.belowUsage':
+    '現在の使用量より低い上限です。既存データは閲覧でき、空き容量ができるまで新しい保存を停止します。',
+  'benchmark.storage.policy':
+    '全 Server で共有する上限です。既存履歴は自動削除されません。空き容量の確保後に自動再試行します。',
+  'benchmark.storage.scope':
+    'ベンチマーク監視データの圧縮サイズを集計します。データベースのインデックス、ログ、バックアップは別に計算します。',
+  'benchmark.storage.invalid':
+    '正の容量（最大 8,388,607.999999999 GiB）を入力するか、容量無制限を選択してください。',
+  'benchmark.storage.loadFailed': 'ストレージ容量を読み込めません。',
+  'benchmark.storage.saveFailed':
+    '容量上限を保存できません。入力は保持されています。',
+  'benchmark.storage.permission':
+    '容量を管理できるのはプラットフォーム管理者のみです。',
+  'benchmark.storage.reload': '再試行',
+  'benchmark.monitoring.archive.capacityFull': '保存一時停止 · 容量不足',
+  'benchmark.monitoring.archive.capacityHelp':
+    '保存済み監視データは閲覧できます。管理者に空き容量の確保を依頼してください。保存は自動再試行されます。',
+  'benchmark.monitoring.runChanged':
+    'このリンクは別のベンチマーク実行を参照しています。結果と対応する監視データを見るには、現在の実行を開いてください。',
+  'benchmark.monitoring.archive.not_archived': '未保存',
+  'benchmark.monitoring.archive.ready': '監視データ保存済み',
+  'benchmark.monitoring.archive.partial': '一部を保存済み',
+  'benchmark.monitoring.archive.partialSamples':
+    '保存済み · 一部の元サンプルが不足',
+  'benchmark.monitoring.archive.partialSamplesHelp':
+    '保存は完了しています。一部の元指標にはサンプルの欠損があります。クライアントのベンチマーク結果は別に表示されます。',
+  'benchmark.monitoring.archive.partialSamplesBoundary':
+    '元の収集時刻やレート／遅延の移動窓により、境界のクエリ評価点が空になることがあります。カバレッジは評価点数であり、元の収集回数ではありません。欠損を 0 では補いません。',
+  'benchmark.monitoring.archive.sampleCoverage':
+    '現在の範囲の最低有効クエリ点カバレッジ：{observed}/{expected}（{percent}%）。',
+  'benchmark.monitoring.archive.shortPhaseCoverage':
+    '記録された {total} フェーズ中 {count} フェーズが {seconds} 秒の移動窓以下で、対応するレート／遅延の傾向に完全な統計窓がありません。',
+  'benchmark.monitoring.archive.failed': '保存失敗',
+  'benchmark.monitoring.archive.expired': '保存期限切れ',
+  'benchmark.monitoring.archive.no_data': '監視データなし',
+  'benchmark.monitoring.archive.pending': '保存待ち',
+  'benchmark.monitoring.archive.capturing': '保存中',
+  'benchmark.monitoring.archive.finalizing': '保存を完了中',
+  'benchmark.monitoring.archive.unavailable': '保存データ利用不可',
+  'benchmark.monitoring.archive.permission': '再試行の権限がありません',
+  'benchmark.monitoring.archive.retryFailed': '保存の再試行に失敗',
+  'benchmark.monitoring.archive.retry': '保存を再試行',
+  'benchmark.monitoring.archive.help':
+    '保存済みの監視データから、この実行と測定フェーズを再生します。',
+  'benchmark.monitoring.archive.size': '監視アーカイブのサイズ: {size}',
+  'benchmark.monitoring.archive.checkpointSize': '保存済み: {size}',
+  'benchmark.monitoring.archive.capturedUntil': '収集済み時刻',
+  'benchmark.monitoring.archive.expiresAt': '有効期限',
+  'benchmark.monitoring.client': 'クライアント',
+  'benchmark.monitoring.requestLatency': 'リクエスト全体の時間',
+  'benchmark.monitoring.resourceDrilldownHelp':
+    'この期間を保持してアクセス可能な Worker または GPU を開きます。詳細は物理機器の履歴を表示し、名前は実行時のスナップショットです。',
+  'benchmark.monitoring.peakSourceChanged': 'ピークの観測元が変更されました',
+  'benchmark.monitoring.peakSourceUnavailable': 'ピークの観測元が不明です',
+  'benchmark.monitoring.peakComparisonDefinition':
+    'サンプルのピークには観測元と時刻を表示します。同じ観測元の場合のみ変化を計算します。',
+  'benchmark.detail.slo.boundary': 'SLO 境界',
+  'benchmark.detail.slo.firstBreachLoad': '最初の未達成負荷：',
+  'benchmark.detail.slo.measurementUnavailable': '測定データなし',
+  'benchmark.detail.slo.moreTargets': '追加の SLO 目標 {count} 件',
+  'benchmark.detail.slo.moreFailures': 'ほか {count} 件が未達成',
+  'benchmark.detail.slo.successBelow':
+    '成功率 {actual}% は {threshold}% 未満です',
+  'benchmark.detail.slo.allMeasuredPassed': 'すべての測定点で SLO を達成',
+  'benchmark.detail.slo.noHigherBreach': 'より高い負荷での SLO 違反は未観測',
+  'benchmark.detail.configSource.fallback.title':
+    '起動時の設定が記録されていません',
+  'benchmark.detail.configSource.fallback.description':
+    '{instances} に表示される設定は、ベンチマーク作成時のモデル設定に基づく参考情報です。',
+  'benchmark.form.multipleEndpoints.tips':
+    'このインスタンスには複数の推論エンドポイントがあります。インスタンスのベンチマークはそのうちの1つにのみリクエストを送信するため、インスタンス全体の性能を十分に測定できない可能性があります。代わりにルートのベンチマークをご検討ください。',
+  'benchmark.detail.result.selectMeasuredPoint': '{load} {unit} の測定点を選択',
+  'benchmark.detail.metric.ttftP99': 'TTFT p99',
+  'benchmark.detail.metric.tpotP99': 'TPOT p99',
+  'benchmark.detail.metric.itlP99': 'ITL p99',
+  'benchmark.detail.statistics.p25': 'P25',
+  'benchmark.detail.statistics.p50': 'P50',
+  'benchmark.detail.statistics.p75': 'P75',
+  'benchmark.detail.statistics.p90': 'P90',
+  'benchmark.detail.stopReason.throughputGainConverged':
+    'スループット改善幅の収束',
+  'benchmark.detail.stopReason.throughputGainConverged.detail':
+    '直近 {points} 個の絞り込み測定点で、記録されたピークの累積改善は {gain}% で、しきい値 {threshold}% 未満のため絞り込みを終了しました。結論は測定済みの点に限られます。',
+  'benchmark.detail.stopReason.throughputGainConverged.baseline':
+    '区間開始時：{throughput} tok/s、{load} {unit}',
+  'benchmark.detail.stopReason.throughputGainConverged.best':
+    '区間内の累積最高：{throughput} tok/s、{load} {unit}',
+  'benchmark.detail.stopReason.throughputGainConverged.range':
+    '最良点の左右で測定済みの負荷：{lower}–{upper} {unit}',
+  'benchmark.detail.stopReason.throughputGainConverged.point':
+    '測定点 {point}：{load} {unit}、総 TPS {throughput} tok/s、累積最高 {best} tok/s',
+  'benchmark.detail.statistics.load': '負荷とスループット',
+  'benchmark.detail.statistics.latency': 'レイテンシ',
+  'benchmark.detail.statistics.tokens': 'リクエストサイズ統計',
+  'benchmark.detail.statistics.requestRate': '実績リクエストレート',
+  'benchmark.detail.statistics.concurrency': '実績同時実行数',
+  'benchmark.detail.statistics.requestsUnit': 'リクエスト',
+  'benchmark.detail.statistics.tokensUnit': 'トークン/リクエスト',
+  'benchmark.detail.statistics.successTotal': '成功 / 全リクエスト',
+  'benchmark.detail.statistics.requestSize': 'リクエストサイズ',
+  'benchmark.detail.statistics.requestSizeNote': '入力 / 出力トークン分布',
+  'benchmark.detail.statistics.load.min.tip':
+    'このステージ内の最小記録値です。レートはイベント時刻に基づき、同時実行数は処理中のリクエスト数です。',
+  'benchmark.detail.statistics.load.max.tip':
+    'このステージ内の最大記録値です。瞬間的なレートの上昇は持続可能な容量を示しません。主結果のピークはステージ平均の総 TPS で選択します。',
+  'benchmark.detail.statistics.latency.min.tip':
+    'このステージにおけるレイテンシ指標の最小サンプル値です。単位は行の表示に従います。',
+  'benchmark.detail.statistics.latency.max.tip':
+    'このステージにおけるレイテンシ指標の最大サンプル値です。ITL Max は最長のストリーム出力間隔です。',
+  'benchmark.detail.statistics.tokens.min.tip':
+    'このステージの成功リクエストにおける最小入力／出力トークン数です。',
+  'benchmark.detail.statistics.tokens.max.tip':
+    'このステージの成功リクエストにおける最大入力／出力トークン数です。',
+  'benchmark.detail.latency.scrollHint':
+    '横にスクロールしてすべての分位値を表示',
+  'benchmark.detail.latency.metric': '指標',
+  'benchmark.detail.latency.endToEnd': 'エンドツーエンド遅延',
+  'benchmark.detail.validity.throughputDeclineGeneric':
+    '総 TPS の継続的な低下により、テストを早期終了しました。SLO 境界は未確認です。',
+  'benchmark.detail.validity.declineEvidence.peak': '実測ピーク：{tps} tok/s',
+  'benchmark.detail.validity.declineEvidence.concurrency':
+    '同時実行数 {rate}：{tps} tok/s（{drop}% 低下）',
+  'benchmark.detail.validity.declineEvidence.rate':
+    '目標リクエストレート {rate} req/s：{tps} tok/s（{drop}% 低下）',
+  'benchmark.detail.validity.declineEvidence.details':
+    'スループットの変化を表示',
+  'benchmark.detail.marker.sloCapacity.tip':
+    '設定したすべての SLO 目標を満たす最大の実測負荷です。',
+  'benchmark.detail.marker.peakThroughput.tip':
+    '測定点の中で記録された最大の総 TPS です。',
+  'benchmark.detail.stage.measuredRate.tip':
+    'リクエスト完了時刻に基づく、成功リクエストの毎秒実測完了数です。設定された到着レートではありません。',
+  'benchmark.detail.stage.measuredConcurrency.tip':
+    '成功リクエストの開始から完了までの区間に基づく、処理中同時実行数の実測平均です。',
+  'benchmark.detail.stage.configuredConcurrency': '目標同時実行数',
+  'benchmark.detail.stage.configuredRate': '目標リクエストレート',
+  'benchmark.detail.stage.measuredConcurrency': '実績同時実行数（平均）',
+  'benchmark.detail.stage.measuredRate': '実績リクエストレート（平均）',
+  'benchmark.detail.validity.throughputDecline':
+    '連続する {points} 個の負荷増加ステージで、総 TPS が実測ピークより {threshold}% 以上低下したため、テストを早期終了しました。SLO 境界は未確認です。',
+  'benchmark.detail.stopReason.throughputDecline': 'スループット低下保護',
+  'benchmark.detail.result.load': '結果の負荷',
+  'benchmark.detail.result.boundaryPair':
+    '{pass} {unit} は SLO 達成、{fail} {unit} は未達',
+  'benchmark.detail.result.sloConcurrency': 'SLO を満たす最大実測同時実行数',
+  'benchmark.detail.result.sloRate': 'SLO を満たす最大実測リクエストレート',
+  'benchmark.detail.result.totalPeak': '最大実測総スループット',
+  'benchmark.detail.result.measured': '測定結果',
+  'benchmark.detail.result.currentMeasured': '現在の測定結果',
+  'benchmark.detail.result.noSloPoint': 'SLO を満たす測定点がありません',
+  'benchmark.detail.result.boundaryLocated': 'SLO 境界を確認済み',
+  'benchmark.detail.result.boundaryUnknown': 'より高い SLO 境界は未確認',
+  'benchmark.detail.result.inProgress': '測定中',
+  'benchmark.detail.result.peakFact':
+    '総スループットのピーク：{throughput} tok/s、{load} {unit}',
+  'benchmark.form.load.minimumRate':
+    'リクエストレートは {min} req/s 以上で入力してください',
+  'benchmark.form.load.positiveConcurrency':
+    '同時実行数には正の整数を入力してください',
+  'benchmark.form.load.rangeError': '上限は下限より大きくする必要があります',
   'benchmark.title': 'ベンチマーク',
   'benchmark.button.add': 'ベンチマークを追加',
   'benchmark.button.edit': 'ベンチマークを編集',
@@ -24,9 +192,13 @@ export default {
   'benchmark.form.loadType.sweep': '自動スイープ',
   'benchmark.form.autoTune': '自動チューニング',
   'benchmark.form.autoTune.rate.tip':
-    'この実行で測定する負荷ポイントです（1 ステージ = 1 測定点）。自動チューニングでは、出力スループットが伸びなくなる（ピーク）までリクエストレートを自動的に引き上げるため、ポイントを手入力する必要はありません。「手動」に切り替えると、指定したレートを順に実行します。',
+    '負荷軸は毎秒のリクエスト数を制御します。「手動」ではステージ一覧のレートを順に実行します。1 ステージが 1 つの負荷測定点です。',
   'benchmark.form.autoTune.concurrency.tip':
-    'この実行で測定する負荷ポイントです（1 ステージ = 1 測定点）。自動チューニングでは、レイテンシ目標を満たせなくなる（SLO 境界）まで並行数を自動的に増やすため、ポイントを手入力する必要はありません。「手動」に切り替えると、指定した並行数を順に実行します。',
+    '負荷軸は同時リクエスト数を制御します。「手動」ではステージ一覧の並行数を順に実行します。1 ステージが 1 つの負荷測定点です。',
+  'benchmark.form.autoTune.goal.throughput':
+    'レイテンシ SLO 目標がない場合、自動チューニングは総スループットのピークを探索します。',
+  'benchmark.form.autoTune.goal.slo':
+    '自動チューニングは、設定された平均/P95/P99 のレイテンシ SLO 目標をすべて満たす最大負荷を探索します。',
   'benchmark.form.autoTune.rangeRate': '探索範囲 · リクエストレート (req/s)',
   'benchmark.form.autoTune.rangeFrom': '開始値',
   'benchmark.form.autoTune.rateFrom': '開始レート (req/s)',
@@ -113,6 +285,7 @@ export default {
   'benchmark.form.rate': 'リクエストレート (req/s)',
   'benchmark.form.concurrency': '並行数',
   'benchmark.form.stages': 'ステージ',
+  'benchmark.form.load.single': '単一実行',
   'benchmark.form.stages.mode.manual': '手動',
   'benchmark.detail.stageLimits': 'ステージごとの上限',
   'benchmark.form.addStage': 'ステージを追加',
@@ -193,12 +366,12 @@ export default {
   'benchmark.table.best.unit.concurrency': '同時実行数',
   'benchmark.table.best.unit.rate': 'req/s',
   'benchmark.table.coverage': 'カバレッジ',
-  'benchmark.table.coverage.insufficient': 'カバレッジ不足',
+  'benchmark.table.coverage.insufficient': '不足',
   'benchmark.table.avg': '平均',
   'benchmark.table.tailLatency': 'テールレイテンシ',
   'benchmark.table.columnSettings': '列の設定',
   'benchmark.detail.summary.results': 'テスト結果',
-  'benchmark.detail.summary.recommendation': '最適動作点',
+  'benchmark.detail.summary.recommendation': '主結果',
   'benchmark.detail.summary.supporting': '詳細メトリクス',
   'benchmark.detail.summary.stages': 'ステージ別の結果',
   'benchmark.detail.summary.totalStages': 'ステージ',
@@ -230,9 +403,9 @@ export default {
   'benchmark.detail.validity.sloNeverMet':
     'レイテンシ目標を満たす測定点がありません —— サーバーがこの SLO には遅すぎます。目標を緩めるかデプロイを変更してください。',
   'benchmark.detail.validity.sloNotBinding':
-    'レイテンシのしきい値は結果に影響していません——測定した最大負荷でも最も厳しい予算の {used}% しか使っておらず、スループットは {rate} で既に頭打ちでした。この実行を制限したのは容量であり、レイテンシ予算ではありません:{rate} はスループットの上限で、SLO の境界ではないため、そこが最適動作点です(それ以上の負荷はキューに積まれるだけで、スループットは増えずレイテンシだけが悪化します)。本当の SLO 境界を求めるには、しきい値を厳しくして再測定してください。',
+    'SLO 境界は未確認です。最高実測負荷が遅延目標を満たしたまま、{rate} 付近のスループット横ばいで探索が停止しました。適切な範囲と予算で SLO 探索を継続してください。',
   'benchmark.detail.validity.notSaturated':
-    '最適動作点が最大の測定点で、過負荷も起きていません —— 真の最適値はさらに高い可能性があります。探索範囲(上限)を上げて再実行してください。',
+    '最適動作点が最大の測定点で、リクエスト成功率が 95% を下回る測定点はありませんでした。真の最適値はさらに高い可能性があります。探索範囲(上限)を上げて再実行してください。',
   'benchmark.detail.validity.budgetExhausted':
     '結果の探索が完了する前に測定予算を使い切りました。{which, select, seconds{最大総時間} other{最大テストポイント数}}を増やして再測定してください。',
   'benchmark.detail.validity.saturatedAtLowerBound':
@@ -260,8 +433,8 @@ export default {
   'benchmark.detail.requests.success': '成功したリクエスト',
   'benchmark.detail.requests.failed': '失敗したリクエスト',
   'benchmark.detail.requests.incomplete': '未完了のリクエスト',
-  'benchmark.detail.requests.concurrency': '平均同時実行数',
-  'benchmark.detail.requests.concurrency.max': '最大同時実行数',
+  'benchmark.detail.requests.concurrency': '実績同時実行数（平均）',
+  'benchmark.detail.requests.concurrency.max': '実績同時実行数（最大）',
   'benchmark.detail.percentile.latency': 'レイテンシー',
   'benchmark.detail.percentile.inputTokens': '入力 Token',
   'benchmark.detail.percentile.outputTokens': '出力 Token',
@@ -294,7 +467,7 @@ export default {
   'benchmark.detail.chart.sloBreached': 'SLO 違反',
   'benchmark.detail.chart.success': '成功率',
   'benchmark.detail.reason.peakTradeoff':
-    'ピークの {rate} {unit} まで上げてもスループットは {gain}% 増にとどまり、レイテンシは {cost} 増えます',
+    'ピークは {rate} {unit}：総スループット {gain}%、TTFT p99 {cost}',
   'benchmark.detail.unit.avg': '平均',
   'benchmark.detail.p99.ttft': 'TTFT p99',
   'benchmark.detail.p99.tpot': 'TPOT p99',
@@ -307,9 +480,9 @@ export default {
     '任意の行をクリックすると詳細を表示します',
   'benchmark.detail.chart.loadSweep': '負荷スイープ',
   'benchmark.detail.chart.loadSweep.note':
-    '負荷に対するスループットと P99 TTFT の変化',
+    '負荷に対する総スループットと {metric}',
   'benchmark.detail.chart.dualAxisHint':
-    '左軸（スループット）は等間隔で、1 目盛りごとに同じ値が加算されます。右軸（TTFT p99）は 1 目盛りごとに 10 倍 — レイテンシは千倍規模で変動するため、等間隔目盛りでは変曲点以降の急増が見えなくなります。',
+    '左軸（総スループット）は等間隔です。右軸は表示中のレイテンシ指標の対数目盛りで、1 目盛りごとに 10 倍になります。指標名は右軸のタイトルを確認してください。',
   'benchmark.detail.chart.logHint':
     'この軸は 1 目盛りごとに 10 倍で、同じ比率が同じ間隔として読めます。等間隔目盛りでは低負荷のステージが 0 付近に押し潰されます。',
   'benchmark.detail.chart.ttftDist': 'TTFT 分布',
@@ -329,7 +502,7 @@ export default {
     '入力と出力の比率 — Prefill 主体か Decode 主体か',
   'benchmark.detail.chart.concShortfall': '同時実行数: 設定値 vs 実測',
   'benchmark.detail.chart.concShortfall.note':
-    '2 本の線はほぼ重なるため、差分は右側の赤い目盛りで別に示しています',
+    '不足分 = max(目標同時実行数 − 実測平均同時実行数, 0)。各測定点で個別に計算し、累積しません。平均値と不足分は小数になり得ます。赤線は 0 から始まる右側の独立した目盛りで読み取ります。',
   'benchmark.detail.chart.efficiency': '効率曲線',
   'benchmark.detail.chart.efficiency.note':
     '実行中リクエスト 1 件あたりの tok/s · 収穫逓減が始まる点',
@@ -346,31 +519,33 @@ export default {
     '失敗したリクエストがあるため表示しています',
   'benchmark.detail.chart.legend.shortfall': '不足',
   'benchmark.detail.chart.legend.attainment': '達成率',
-  'benchmark.detail.chart.legend.configured': '設定値',
-  'benchmark.detail.chart.legend.achieved': '実測',
-  'benchmark.detail.chart.legend.actual': '実測（平均）',
+  'benchmark.detail.chart.legend.configured': '目標',
+  'benchmark.detail.chart.legend.achieved': '実績（平均）',
+  'benchmark.detail.chart.legend.actual': '実績（平均）',
   'benchmark.detail.chart.legend.generation': '生成',
   'benchmark.detail.chart.legend.perRequest': 'リクエストあたり tok/s',
-  'benchmark.detail.chart.axis.latencyMs': 'レイテンシ (ms)',
+  'benchmark.detail.chart.axis.latency': 'レイテンシ',
   'benchmark.detail.chart.axis.latencySec': 'リクエストレイテンシ (s)',
   'benchmark.detail.chart.axis.inFlight': '実行中リクエスト数',
   'benchmark.detail.chart.axis.shortfall': '不足（リクエスト数）',
   'benchmark.detail.chart.axis.successRate': '成功率 (%)',
-  'benchmark.detail.chart.axis.load.rate': 'リクエストレート (req/s)',
-  'benchmark.detail.chart.axis.load.concurrency': '同時実行数 (リクエスト)',
-  'benchmark.detail.chart.axis.throughput': '総スループット (tok/s)',
-  'benchmark.detail.chart.axis.concurrencyAvg': '平均同時実行数 (リクエスト)',
+  'benchmark.detail.chart.axis.load.rate': '目標リクエストレート (req/s)',
+  'benchmark.detail.chart.axis.load.concurrency': '目標同時実行数 (リクエスト)',
+  'benchmark.detail.chart.axis.throughput': '総スループット（tok/s）',
+  'benchmark.detail.chart.axis.concurrencyAvg':
+    '実績同時実行数（平均） (リクエスト)',
   'benchmark.detail.reason.peakTradeoffPlain':
-    'ピークの {rate} {unit} まで上げてもスループットは {gain}% 増にとどまります',
+    'ピークは {rate} {unit}：総スループット {gain}%',
   'benchmark.detail.summary.showMore': '他 {n} 件を表示',
   'benchmark.detail.summary.showLess': '折りたたむ',
   'benchmark.detail.selectedStage': '選択したステージ',
   'benchmark.detail.showPercentiles': 'パーセンタイルを表示',
   'benchmark.detail.hidePercentiles': 'パーセンタイルを非表示',
   'benchmark.detail.status': 'ステータス',
-  'benchmark.detail.status.recommended': '最適',
-  'benchmark.detail.status.peak': 'ピーク',
+  'benchmark.detail.status.recommended': 'SLO 達成容量',
+  'benchmark.detail.status.peak': '総スループットのピーク',
   'benchmark.detail.status.overloaded': '過負荷',
+  'benchmark.detail.status.declining': 'スループット低下',
   'benchmark.detail.status.healthy': '正常',
   'benchmark.state.stoppedAt': '{percent}% で停止',
   'benchmark.detail.stopReason.label': '探索の終了理由',
@@ -424,5 +599,153 @@ export default {
   'benchmark.detail.targetMode.route': 'ルート（デプロイメント）· {route}',
   'benchmark.form.target.route': 'ルート',
   'benchmark.form.target.route.empty':
-    'このクラスターには、応答可能な LLM を指すルートがありません。ルートをデプロイするか、インスタンス形態に切り替えてください。'
+    'このクラスターには、応答可能な LLM を指すルートがありません。ルートをデプロイするか、インスタンス形態に切り替えてください。',
+  'benchmark.monitoring.awaitingStages': '負荷ステージの測定結果を待っています',
+  'benchmark.monitoring.recordedRuntime':
+    '記録されたメンバーのエンジン観測で、他のリクエストを含む場合があります。クライアントの段階結果とリソース統計はそれぞれの測定範囲を使用します。',
+  'benchmark.monitoring.rollingContext':
+    'トレンドは {seconds}s のローリング窓を使用し、テスト前や段階間の観測を含む場合があります。',
+  'benchmark.monitoring.measurement': '測定点',
+  'benchmark.monitoring.measurements': '回の測定',
+  'benchmark.monitoring.pointView': '測定点の表示',
+  'benchmark.monitoring.loadComparison': '負荷の比較',
+  'benchmark.monitoring.explorationProcess': '探索の過程',
+  'benchmark.monitoring.loadComparisonHelp':
+    '同じ入力長の測定点を目標負荷の昇順で比較します。各測定点の元の監視サンプルを保持します。',
+  'benchmark.monitoring.explorationProcessHelp':
+    '記録された実行順序と探索グループで測定点を表示します。監視は実際の時間軸を使い、全実行とステージ拡大は表示期間のみを変更します。',
+  'benchmark.monitoring.timeLegendHelp':
+    '凡例は表示期間内の最後の有効サンプルを示します。ホバーまたはカーソル固定時は対象のサンプルを表示します。',
+  'benchmark.monitoring.highestMeasuredPass': '測定済み最大 SLO 達成負荷',
+  'benchmark.monitoring.adjacentBreach': '直近の上位未達負荷',
+  'benchmark.monitoring.measuredPeak': '測定済みスループット最大値',
+  'benchmark.monitoring.designation.capacity': 'SLO 境界',
+  'benchmark.monitoring.designation.breach': '境界外',
+  'benchmark.monitoring.search.expand': '範囲を拡大',
+  'benchmark.monitoring.search.refineSlo': 'SLO 境界を絞り込み',
+  'benchmark.monitoring.search.refinePeak': 'スループット範囲を絞り込み',
+  'benchmark.monitoring.search.manual': '手動測定',
+  'benchmark.monitoring.search.single': '単一測定',
+  'benchmark.monitoring.search.probe': '飽和検出',
+  'benchmark.monitoring.searchHistoryHelp':
+    '記録された測定順序と負荷に基づいて分類します。最大負荷の更新は範囲拡大、既知の範囲内の測定は絞り込みです。並べ替えても番号と監視時刻は変わりません。',
+  'benchmark.monitoring.executionHelp':
+    '記録された実行順序で測定点を表示します。並べ替えても番号と監視時刻は変わりません。',
+  'benchmark.monitoring.adjacentLoad': '隣接する低負荷',
+  'benchmark.monitoring.previousPoint': '前の測定点',
+  'benchmark.monitoring.nextPoint': '次の測定点',
+  'benchmark.monitoring.previousMeasurement': '前の測定',
+  'benchmark.monitoring.nextMeasurement': '次の測定',
+  'benchmark.monitoring.compareAdjacentLoad': '隣接負荷と比較',
+  'benchmark.monitoring.comparePreviousMeasurement': '前の測定と比較',
+  'benchmark.monitoring.inputLength': '入力長',
+  'benchmark.monitoring.title': 'ステージとモニタリング',
+  'benchmark.monitoring.stageResults': 'ステージ結果',
+  'benchmark.monitoring.stageDetails': 'ステージ詳細',
+  'benchmark.monitoring.concurrencyUnit': '同時実行',
+  'benchmark.monitoring.stage': 'ステージ',
+  'benchmark.monitoring.selectedStage': '選択ステージ',
+  'benchmark.monitoring.resourceObservations': 'リソース観測',
+  'benchmark.monitoring.statistics': 'ベンチマーク統計',
+  'benchmark.monitoring.stageComparison': 'ステージ比較',
+  'benchmark.monitoring.backResults': '結果に戻る',
+  'benchmark.monitoring.previous': '前のステージ',
+  'benchmark.monitoring.next': '次のステージ',
+  'benchmark.monitoring.designation.recommended': '推奨',
+  'benchmark.monitoring.designation.peak': 'ピーク',
+  'benchmark.monitoring.designation.declining': '低下',
+  'benchmark.monitoring.baseline': '比較基準',
+  'benchmark.monitoring.custom': '基準を選択',
+  'benchmark.monitoring.comparePrevious': '前のステージと比較',
+  'benchmark.monitoring.compareCharts': 'チャートで比較',
+  'benchmark.monitoring.endComparison': '比較を終了',
+  'benchmark.monitoring.comparisonDefinition':
+    'クライアント分位数はステージごとの観測値です。リソースの割合はパーセントポイントで比較します。欠損値や基準値0は — と表示します。',
+  'benchmark.monitoring.metric': '指標',
+  'benchmark.monitoring.change': '変化',
+  'benchmark.monitoring.percentagePoints': 'ポイント',
+  'benchmark.monitoring.fullRun': 'テスト全体',
+  'benchmark.monitoring.zoomStage': 'ステージを拡大',
+  'benchmark.monitoring.curveRange': 'チャート時間',
+  'benchmark.monitoring.successfulRequests': '成功リクエスト',
+  'benchmark.monitoring.samplingDefinition':
+    'GPUの平均とピークは関連デバイスのサンプル統計です。KVとCPUはサンプル最大値、メモリはステージ内の最終サンプルです。共有リソースは他の負荷を含む場合があり、欠損を0で補完しません。',
+  'benchmark.monitoring.instanceResources': 'インスタンス／リソース',
+  'benchmark.monitoring.inference': '推論',
+  'benchmark.monitoring.gpuAveragePeak': 'GPU 平均／ピーク',
+  'benchmark.monitoring.gpuPeak': 'GPU サンプルピーク',
+  'benchmark.monitoring.kvPeak': 'KV サンプルピーク',
+  'benchmark.monitoring.cpuPeak': 'CPU サンプルピーク',
+  'benchmark.monitoring.waitingPeak': '待機リクエスト最大値',
+  'benchmark.monitoring.memoryEnd': 'メモリ · ステージ終了／合計',
+  'benchmark.monitoring.peakAt': 'ピーク時刻',
+  'benchmark.monitoring.highSamples': '90%以上のサンプル',
+  'benchmark.monitoring.samples': 'サンプル数',
+  'benchmark.monitoring.sampling': 'サンプル状態',
+  'benchmark.monitoring.sampled': '有効サンプルあり',
+  'benchmark.monitoring.restricted': 'リソース観測の権限がありません',
+  'benchmark.monitoring.queryFailed': 'モニタリング照会に失敗しました',
+  'benchmark.monitoring.historyNotRecorded':
+    'この実行では監視対象の関連付けが記録されていません。元のベンチマーク結果は引き続き確認できます。',
+  'benchmark.monitoring.historyAssociationNotVisible':
+    '記録されたモデルまたはインスタンスを利用・参照できません。ベンチマーク結果は確認できます。',
+  'benchmark.monitoring.historyAssociationChanged':
+    '記録された実行時の関連付けが変わったため、履歴を正確に表示できません。ベンチマーク結果は確認できます。',
+  'benchmark.monitoring.noSamples': '選択した期間内にサンプル記録がありません',
+  'benchmark.monitoring.noHistory': 'この期間の履歴はありません',
+  'benchmark.monitoring.partial': '一部のサンプルが欠損しています',
+  'benchmark.monitoring.timingUnavailable': '正確なステージ時刻がありません',
+  'benchmark.monitoring.sloUnset': 'SLO未設定',
+  'benchmark.monitoring.insufficient': 'データ不足',
+  'benchmark.monitoring.sloPass': '✓ SLO達成',
+  'benchmark.monitoring.sloFail': '✕ SLO未達',
+  'benchmark.monitoring.timeline': 'ステージタイムライン',
+  'benchmark.monitoring.totalThroughput': '合計スループット',
+  'benchmark.monitoring.instances': 'インスタンス',
+  'benchmark.monitoring.focus': 'インスタンスを強調',
+  'benchmark.monitoring.allInstances': 'すべてのインスタンス',
+  'benchmark.monitoring.instanceOutput': 'インスタンス別出力',
+  'benchmark.monitoring.instanceLoad': 'インスタンス別実行／待機',
+  'benchmark.monitoring.associatedResources': '関連リソース',
+  'benchmark.monitoring.participation': '参加期間',
+  'benchmark.monitoring.noVisibleResources':
+    '表示できる関連リソースがありません',
+  'benchmark.monitoring.expandAll': 'すべて展開',
+  'benchmark.monitoring.collapseAll': 'すべて折りたたむ',
+  'benchmark.monitoring.viewData': 'データを表示',
+  'benchmark.monitoring.backChart': 'チャートに戻る',
+  'benchmark.monitoring.segmentedHistory':
+    '長いテストの履歴は区間ごとに表示します',
+  'benchmark.monitoring.samplingCoverage': '照会評価点のカバレッジ',
+  'benchmark.monitoring.peakDevice': 'ピーク時のデバイス',
+  'benchmark.monitoring.associationCaptured': '実行時の関連を記録',
+  'benchmark.monitoring.resourceChanged':
+    'インスタンス世代またはリソースが変更',
+  'benchmark.monitoring.loading': '観測を読み込み中…',
+  'benchmark.monitoring.notLoaded': '未照会',
+  'benchmark.monitoring.lowerBound': '下限',
+  'benchmark.monitoring.upperBound': '上限',
+  'benchmark.monitoring.viewPhaseLatency': 'リクエストとステージ遅延を表示',
+  'benchmark.monitoring.refreshMonitoring': '観測を更新',
+  'benchmark.monitoring.allMeasurements': 'すべての測定点',
+  'benchmark.monitoring.zoomMeasurement': '測定点を拡大',
+  'benchmark.monitoring.segmentCount': '{count} 個の測定点',
+  'benchmark.monitoring.rawByLoad': '元の監視データ・負荷別の区間',
+  'benchmark.monitoring.rawByTime': '元の監視データ・実際の時間軸',
+  'benchmark.monitoring.segmentProgress':
+    '負荷の昇順・区間内は進捗 0–100%・測定間は不連続',
+  'benchmark.monitoring.segmentHelp':
+    '各測定点は等幅で表示します。区間内のサンプル順序、値、ローリング統計の窓は元のままです。測定時間は異なるため、区間間の傾きは経過時間を表しません。ホバーで各グラフの同じ実時刻を確認し、クリックで固定します。測定点を拡大すると実際の時間軸を表示します。',
+  'benchmark.monitoring.segmentLegendHelp':
+    '凡例：選択した測定点の最後の有効サンプル。ホバー時は確認中のサンプル。',
+  'benchmark.monitoring.untimedSegments':
+    '{count} 測定点の記録時間がありません',
+  'benchmark.monitoring.originalTime': '元の時刻',
+  'benchmark.monitoring.pinnedSample': '固定済み',
+  'benchmark.monitoring.segmentLegendReadout':
+    '凡例：{measurement}の最後の有効サンプル',
+  'benchmark.monitoring.directRouterObservation':
+    'この実行は PD Router に直接接続し、GPUStack ゲートウェイを経由しません。独立した入口 TTFT とリクエスト時間は未提供です。クライアント結果と Router・P/D の観測は引き続き確認できます。',
+  'benchmark.monitoring.directInstanceObservation':
+    'この実行はインスタンスに直接接続し、GPUStack ゲートウェイを経由しません。クライアント結果とインスタンスの観測は確認できます。'
 };

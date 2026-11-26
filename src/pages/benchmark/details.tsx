@@ -1,10 +1,15 @@
-import { BaseSelect, DeleteModal } from '@gpustack/core-ui';
-import { useIntl, useNavigate, useSearchParams } from '@umijs/max';
+import {
+  AutoTooltip,
+  BaseSelect,
+  DeleteModal,
+  PageBreadcrumb
+} from '@gpustack/core-ui';
+import { Link, useIntl, useNavigate, useSearchParams } from '@umijs/max';
 import { useMemoizedFn, useThrottleFn } from 'ahooks';
 import { Flex } from 'antd';
 import React, { useEffect, useRef, useState } from 'react';
 import { HeaderLeft } from '../_components/page-box';
-import PageBreadcrumb from '../_components/page-breadcrumb';
+import breadcrumbStyles from '../_components/page-breadcrumb/index.module.less';
 import { deleteBenchmark } from './apis';
 import BenchmarkStateTag from './components/benchmark-state-tag';
 import DashboardLink from './components/dashboard-link';
@@ -22,8 +27,12 @@ import useQueryDetail from './services/use-query-detail';
 import useQueryProfiles from './services/use-query-profiles';
 import useStopBenchmark from './services/use-stop-benchmark';
 import useWatchBenchmarkDetail from './services/use-watch-detail';
+
+const benchmarkListPath = '/models/benchmark';
+
 const Details: React.FC = () => {
   const modalRef = useRef<any>(null);
+  const [benchmarkSelectOpen, setBenchmarkSelectOpen] = useState(false);
   const navigate = useNavigate();
   const intl = useIntl();
   const {
@@ -43,8 +52,24 @@ const Details: React.FC = () => {
   const { exportData } = useExportBenchmark();
   const { cloneBenchmarkOnList } = useCloneBenchmark();
   const [searchParams] = useSearchParams();
-  const name = searchParams.get('name');
   const id = searchParams.get('id');
+  const hasCurrentDetail = id != null && detailData?.id === Number(id);
+  const requestedName = searchParams.get('name');
+  const name = hasCurrentDetail
+    ? detailData.name
+    : requestedName ||
+      benchmarkList.find((item) => item.id === Number(id))?.name ||
+      `${intl.formatMessage({ id: 'benchmark.title' })} #${id || '—'}`;
+  const currentId = id ? Number(id) : undefined;
+  const benchmarkOptions = benchmarkList.some(
+    (item) => item.value === currentId
+  )
+    ? benchmarkList.map((item) =>
+        item.value === currentId ? { ...item, label: name } : item
+      )
+    : currentId
+      ? [{ value: currentId, label: name }, ...benchmarkList]
+      : benchmarkList;
 
   // Bumped on each live refresh so the Summary tab re-pulls the per-point
   // results (which don't ride the row's stream).
@@ -69,26 +94,46 @@ const Details: React.FC = () => {
   });
 
   const handleOnChange = (value: number, option: any) => {
-    navigate(
-      `/models/benchmark/detail?id=${option.value}&name=${option.label}`,
-      { state: 'benchmark-details', replace: true }
-    );
+    const params = new URLSearchParams({
+      id: String(value),
+      name: String(option.label)
+    });
+    navigate(`/models/benchmark/detail?${params}`, {
+      state: 'benchmark-details',
+      replace: true
+    });
   };
 
   const breadcrumbItems = [
     {
-      title: <a>{intl.formatMessage({ id: 'benchmark.title' })}</a>,
-      onClick: () => navigate(-1)
+      title: (
+        <Link to={benchmarkListPath}>
+          {intl.formatMessage({ id: 'benchmark.title' })}
+        </Link>
+      )
     },
     {
       title: (
         <BaseSelect
           size="small"
           variant="borderless"
-          options={benchmarkList}
-          value={name}
+          options={benchmarkOptions}
+          value={currentId}
+          aria-label={name}
           style={{ minWidth: 100 }}
+          // The read-only input overlays the selected label in Ant Design.
+          styles={{ input: { pointerEvents: 'none' } }}
           popupMatchSelectWidth={false}
+          labelRender={({ label }) => (
+            <AutoTooltip
+              ghost
+              style={{ width: 'fit-content' }}
+              tooltipProps={{ open: benchmarkSelectOpen ? false : undefined }}
+            >
+              {label}
+            </AutoTooltip>
+          )}
+          onOpenChange={setBenchmarkSelectOpen}
           onChange={handleOnChange}
         ></BaseSelect>
       )
@@ -104,7 +149,7 @@ const Details: React.FC = () => {
         await deleteBenchmark(row.id);
         fetchBenchmarkList({ page: -1 }).then((items) => {
           if (items.length === 0) {
-            navigate(-1);
+            navigate(benchmarkListPath, { replace: true });
           } else {
             handleOnChange(items[0].id, {
               value: items[0].id,
@@ -159,13 +204,15 @@ const Details: React.FC = () => {
         {/* Run status sits next to the name so it's visible on every tab; it
             updates live via the watch-driven detailData refresh. */}
         <Flex align="center" gap={12}>
-          <PageBreadcrumb items={breadcrumbItems} />
-          <BenchmarkStateTag data={detailData as any} />
+          <div className={breadcrumbStyles.breadcrumb}>
+            <PageBreadcrumb items={breadcrumbItems} />
+          </div>
+          <BenchmarkStateTag data={hasCurrentDetail ? detailData : null} />
         </Flex>
       </HeaderLeft>
       <DetailContext.Provider
         value={{
-          detailData: detailData || {},
+          detailData: (hasCurrentDetail ? detailData : {}) as typeof detailData,
           clusterList: [],
           loading: loading,
           id: Number(id),
@@ -175,18 +222,17 @@ const Details: React.FC = () => {
       >
         <DetailContent
           tabBarExtraContent={{
-            right: (
+            right: hasCurrentDetail ? (
               <FadeIn>
                 <div
                   style={{
-                    opacity: loading ? 0 : 1,
                     position: 'relative',
                     bottom: 1,
                     right: -1
                   }}
                 >
                   <Flex align="center" gap={8}>
-                    <DashboardLink id={id ? Number(id) : undefined} />
+                    <DashboardLink id={detailData.id} />
                     <RowActions
                       page="detail"
                       record={detailData as any}
@@ -195,7 +241,7 @@ const Details: React.FC = () => {
                   </Flex>
                 </div>
               </FadeIn>
-            )
+            ) : null
           }}
         ></DetailContent>
       </DetailContext.Provider>

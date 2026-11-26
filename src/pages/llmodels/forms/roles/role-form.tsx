@@ -1,4 +1,4 @@
-import { InputNumber, LabelSelector, useAppUtils } from '@gpustack/core-ui';
+import { InputNumber, useAppUtils } from '@gpustack/core-ui';
 import { useIntl } from '@umijs/max';
 import { Form, Input } from 'antd';
 import React from 'react';
@@ -9,6 +9,8 @@ import ScheduleTypeForm from '../schedule-type';
 import SpeculativeDecode from '../speculative-decode';
 import OverrideSection from './override-section';
 import { reseedRoleInjection } from './reseed-injection';
+import RoleBackend from './role-backend';
+import RoleEnvironment, { RoleEnvironmentMode } from './role-environment';
 import RoleKVCache from './role-kv-cache';
 import SystemManaged, { LockedRow, flagLines } from './system-managed';
 
@@ -163,15 +165,9 @@ const RoleForm: React.FC<RoleFormProps> = ({
       description: intl.formatMessage({
         id: 'models.form.roles.managed.env.tips'
       }),
+      titleExtra: <RoleEnvironmentMode index={index} />,
       rows: [],
-      footer: (
-        <Form.Item name={['roles', index, 'env']}>
-          <LabelSelector
-            label={intl.formatMessage({ id: 'models.form.env' })}
-            btnText={intl.formatMessage({ id: 'common.button.vars' })}
-          ></LabelSelector>
-        </Form.Item>
-      )
+      footer: <RoleEnvironment index={index} />
     }
     // 🔴 No «宿主机挂载» card. It listed what the PD recipe bind-mounts
     // (Ascend's `/etc/hccn.conf`), and it was the one group here the user
@@ -214,29 +210,12 @@ const RoleForm: React.FC<RoleFormProps> = ({
       >
         <InputNumber
           min={1}
-          controls={false}
           style={{ width: '100%' }}
           label={intl.formatMessage({ id: 'models.form.roles.replicas' })}
         ></InputNumber>
       </Form.Item>
 
-      {/* 🔴 No «引擎与镜像» section. A role runs the Model's engine, full stop:
-          the four fields are `Optional = None` on `RoleSpec` and
-          `role_effective_model()` reads that None as "inherit the Model field
-          of the same name", so the Model already answers this question for
-          every role. The section only ever offered a second place to answer
-          it — and answering it there froze a copy that stopped following
-          later edits to the Model, which is the failure `demoteUntouchedGroups`
-          exists to catch.
-
-          `roleFormToPayload` now nulls the group unconditionally, so the form
-          and the wire agree: there is one engine per deployment.
-
-          ⚠️ What goes with it is the MIXED-engine group under
-          `pd_mode=custom` — the one mode the server permits it on. Every role
-          now runs the Model's engine, so "prefill on vLLM, decode on SGLang"
-          has no form representation. The API still accepts it: the fields are
-          on `RoleSpec` and the projection still reads them. */}
+      <RoleBackend index={index} />
 
       {/* `inheritContent={null}` rather than the derived summary: the prefix
           above already lists what runs, row by row and in the engine's own

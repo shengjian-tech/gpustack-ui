@@ -15,6 +15,7 @@ import { useAtom } from 'jotai';
 import { useMemo } from 'react';
 import styled from 'styled-components';
 import { DEFAULT_ENTER_PAGE } from '../config/settings';
+import styles from './extra-render.module.less';
 import GithubStar from './github-star';
 
 // A tinted pill, not a solid orange block. `#fff` on `--ant-orange-5` measured
@@ -279,7 +280,7 @@ export const ExtraContent = (props: { isDarkTheme?: boolean }) => {
       icon: <IconFont type="icon-docs" />,
       label: intl.formatMessage({ id: 'common.button.docs' }),
       url: getDocumentationUrl(externalLinks.site, intl.locale)
-    },
+    }
     // {
     //   key: 'imageSelector',
     //   icon: <IconFont type="icon-docker"></IconFont>,
@@ -356,10 +357,14 @@ export const ExtraContent = (props: { isDarkTheme?: boolean }) => {
   };
 
   return (
-    <Wrapper>
+    <Wrapper className={styles.actions}>
       {contextHolder}
       <PluginExtraField name="OrgSwitcher" isDarkTheme={isDarkTheme} />
-      {process.env.ENABLE_ENTERPRISE !== 'true' && <GithubStar />}
+      {process.env.ENABLE_ENTERPRISE !== 'true' && (
+        <span className={styles.secondary}>
+          <GithubStar />
+        </span>
+      )}
       <div
         style={{
           display: 'flex',

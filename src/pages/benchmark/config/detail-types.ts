@@ -1,4 +1,9 @@
-import { PrefixBucket, StageRow } from './types';
+import {
+  PrefixBucket,
+  StageRow,
+  ThroughputDeclineEvidence,
+  ThroughputGainEvidence
+} from './types';
 
 export interface ComputedResourceClaim {
   is_unified_memory: boolean;
@@ -21,6 +26,7 @@ export interface InstancesData {
   gpu_ids: string[];
   id: number;
   name: string;
+  config_source?: 'instance_snapshot' | 'current_model' | null;
   resolved_path: string;
   // Which role of its model this member served; absent for a plain deployment.
   // The only thing that tells a group's members apart in a finished report.
@@ -87,6 +93,8 @@ export interface Snapshot {
   gpus: Record<string, GPUData>;
 }
 export interface BenchmarkDetail {
+  run_id?: string | null;
+  target_mode?: 'model_instance' | 'route' | null;
   // Dataset shape, stages, execution caps and the advanced knobs: the detail
   // endpoint returns the same row the form wrote, so the config side of the
   // record is declared here rather than reached through a cast. The Configuration
@@ -148,6 +156,19 @@ export interface BenchmarkDetail {
   // Test-coverage validity, computed on the backend (language-neutral codes +
   // params; the UI localizes them).
   validity?: {
+    throughput_decline?: ThroughputDeclineEvidence;
+    throughput_gain_evidence?: ThroughputGainEvidence;
+    slo_bracket?: [number | null, number | null];
+    primary_point?: {
+      input_tokens: number | null;
+      sequence: number;
+      rate: number;
+    } | null;
+    peak_point?: {
+      input_tokens: number | null;
+      sequence: number;
+      rate: number;
+    } | null;
     // Manual stages have measurement findings but no search coverage verdict.
     coverage_applicable?: boolean;
     // Absent while `in_progress`: mid-sweep there is no verdict to give.

@@ -52,7 +52,10 @@ export default function useQueryBackends() {
     });
   };
 
-  const getBackendOptions = async (params?: { cluster_id: number }) => {
+  const getBackendOptions = async (
+    params?: { cluster_id: number },
+    isCurrent?: () => boolean
+  ) => {
     try {
       const res = await queryBackendList(params);
       const list: BackendOption[] = res?.items?.map((item) => {
@@ -60,6 +63,8 @@ export default function useQueryBackends() {
           ..._.pick(item, [
             'enabled',
             'default_version',
+            'default_command_version',
+            'default_run_command',
             'backend_source',
             'is_built_in',
             'default_backend_param',
@@ -86,11 +91,13 @@ export default function useQueryBackends() {
             value: vItem.version,
             is_deprecated: vItem.is_deprecated,
             env: vItem.env || {},
+            run_command: vItem.run_command,
             title: vItem.version.replace(/-custom$/, '')
           }))
         };
       });
 
+      if (isCurrent && !isCurrent()) return;
       const groupList = groupByBackendSource(list);
       setFlatBackendOptions(list);
       setBackendOptions(groupList);
@@ -99,10 +106,11 @@ export default function useQueryBackends() {
 
       return list || [];
     } catch (error) {
-      // ignore
+      if (isCurrent && !isCurrent()) return;
       setBackendOptions([]);
       setFlatBackendOptions([]);
-      return [];
+      // A catalog load needs successful defaults before it can submit.
+      return isCurrent ? undefined : [];
     }
   };
 

@@ -1,32 +1,48 @@
-import { theme } from 'antd';
-import React, { useEffect, useRef } from 'react';
+import { Flex, theme } from 'antd';
+import React, { useEffect, useRef, useState } from 'react';
 import echarts, { ECharts, EChartsCoreOption } from '../echarts';
 import {
   StagePoint,
   fmtMs,
   fmtTps,
   fmtTpsFull,
+  isSloCapacityPoint,
   linearMax,
   logDomain,
   sloBreachOnset
 } from './metrics';
+import {
+  ReportChartData,
+  ReportDataToggle,
+  type ReportDataLabels
+} from './report-chart-data';
 import { C, tooltipRows } from './stage-chart';
 
 interface Props {
+  header?: React.ReactNode;
+  selectedId?: number | null;
+  onSelect?: (point: StagePoint) => void;
+  dataLabels?: ReportDataLabels;
   points: StagePoint[];
+  latencyValue: (point: StagePoint) => number | null;
+  latencyThreshold?: number;
   /** Tooltip header, e.g. "Request Rate 29" — no unit, the value carries it. */
   loadAxisName: string;
   /** x-axis title, e.g. "Request rate (req/s)" — bare ticks, so it needs one. */
   loadAxisTitle: string;
-  loadDecimals: number;
   labels: {
     concurrency: string;
+    primary: string;
+    peak: string;
+    primaryHint?: string;
+    peakHint?: string;
     /** Tooltip label for the throughput series. */
     throughput: string;
     /** Left axis title, unit included. */
     throughputAxis: string;
     ttftP99: string;
     overloaded: string;
+    declining: string;
     sloBreached: string;
   };
   height?: number;
@@ -42,101 +58,127 @@ interface Props {
  * the panel carries a (?) explaining it: read the amber line as linear and you
  * underestimate the post-knee blow-up by an order of magnitude.
  *
- * Two regions are shaded, both of them measured verdicts: where the SLO stops
- * being met, and where throughput itself collapses. Scaling and Saturated are
- * NOT shaded — they would need a "where does the knee begin" call the backend
- * does not compute, and a band drawn from a guess is worse than no band.
+ * SLO breaches, request overload and throughput decline have separate labels.
+ * Health regions span consecutive affected measurements only; an isolated point
+ * gets its own marker without implying that later measured loads share its state.
  */
-const buildOption = (
-  { points, loadAxisName, loadAxisTitle, loadDecimals, labels }: Props,
-  // See stage-chart: the gridline colour is the one part of the palette that has
-  // to come from the theme token rather than a hex literal.
-  splitLineColor: string
+export const buildLoadSweepOption = (
+  {
+    points,
+    latencyValue,
+    latencyThreshold,
+    selectedId,
+    loadAxisName,
+    loadAxisTitle,
+    labels
+  }: Props,
+  splitLineColor: string,
+  axisLineColor = C.axis
 ): EChartsCoreOption => {
-  const cats = points.map((p) => String(Number(p.load.toFixed(loadDecimals))));
-  const ttftDomain = logDomain(points.map((p) => p.ttftP99));
-  const firstOver = points.findIndex((p) => p.isOverloaded);
+  const cats = points.map((p) => String(p.load));
+  const ttftDomain = logDomain([
+    ...points.map((p) => latencyValue(p)),
+    latencyThreshold
+  ]);
   const firstBreach = sloBreachOnset(points);
 
-  // Two red regions, both running to the right edge: where the SLO stops holding
-  // and where throughput itself collapses. They answer different questions and
-  // are NOT the same boundary — an SLO can break long before the server is
-  // overloaded, which is the whole reason a latency target is worth setting.
-  //
-  // The SLO region is drawn first so the overload region layers on top of it:
-  // the shared stretch reads darker, which is the right ordering of bad news.
-  // Their labels anchor to opposite ends so they stay legible when the two
-  // regions coincide.
-  const shadeFrom = (
+  const shadeRange = (
     from: number,
-    color: string,
+    to: number,
     text: string,
-    position: 'insideBottomLeft' | 'insideBottomRight'
+    appearance: {
+      color: string;
+      opacity?: number;
+      labelColor: string;
+      position: 'insideBottomLeft' | 'insideBottomRight';
+    }
   ) => [
     {
-      xAxis: cats[from],
-      itemStyle: { color },
+      xAxis: from,
+      itemStyle: { color: appearance.color, opacity: appearance.opacity ?? 1 },
       label: {
         show: true,
-        position,
+        position: appearance.position,
         distance: 6,
-        color: C.red,
+        color: appearance.labelColor,
         fontSize: 11,
         fontWeight: 600 as const,
         formatter: text
       }
     },
-    { xAxis: cats[cats.length - 1] }
+    { xAxis: to }
   ];
+
+  const consecutiveStatusRanges = (kind: 'overloaded' | 'declining') => {
+    const ranges: [number, number][] = [];
+    let start = -1;
+    for (let i = 0; i <= points.length; i++) {
+      if (i < points.length && points[i].status === kind) {
+        if (start < 0) start = i;
+      } else if (start >= 0) {
+        if (i - start > 1) {
+          ranges.push([start, i - 1]);
+        }
+        start = -1;
+      }
+    }
+    return ranges;
+  };
+  const statusRanges = {
+    declining: consecutiveStatusRanges('declining'),
+    overloaded: consecutiveStatusRanges('overloaded')
+  };
+  const shadeStatus = (kind: 'overloaded' | 'declining') =>
+    statusRanges[kind].map(([start, end]) =>
+      shadeRange(start, end, labels[kind], {
+        color: kind === 'declining' ? C.amber : C.overloadArea,
+        opacity: kind === 'declining' ? 0.06 : 1,
+        labelColor: kind === 'declining' ? C.text : C.red,
+        position: 'insideBottomRight'
+      })
+    );
 
   const areas = [
     ...(firstBreach >= 0
       ? [
-          shadeFrom(
-            firstBreach,
-            C.sloArea,
-            labels.sloBreached,
-            'insideBottomLeft'
-          )
+          shadeRange(firstBreach, cats.length - 1, labels.sloBreached, {
+            color: C.sloArea,
+            labelColor: C.red,
+            position: 'insideBottomLeft'
+          })
         ]
       : []),
-    ...(firstOver >= 0
-      ? [
-          shadeFrom(
-            firstOver,
-            C.overloadArea,
-            labels.overloaded,
-            'insideBottomRight'
-          )
-        ]
-      : [])
+    ...shadeStatus('declining'),
+    ...shadeStatus('overloaded')
   ];
   const markAreas = areas.length ? { silent: true, data: areas } : undefined;
-
   return {
     animation: false,
-    // Extra headroom so a Best/Peak label on the top-most point stays inside the
-    // canvas instead of being clipped by the plot edge.
-    grid: { left: 74, right: 74, top: 38, bottom: 52 },
+    // Let the tick labels determine the side gutters.
+    grid: { left: 4, right: 8, top: 48, bottom: 20, containLabel: true },
+    // Anchor the name to the canvas edge so wide ticks cannot shift it.
+    graphic: {
+      type: 'text',
+      left: 4,
+      top: 4,
+      silent: true,
+      style: { text: labels.throughputAxis, fill: C.text, fontSize: 12 }
+    },
     xAxis: {
       type: 'category',
       data: cats,
       name: loadAxisTitle,
       nameLocation: 'middle',
-      nameGap: 30,
+      nameGap: 26,
       nameTextStyle: { color: C.text, fontSize: 12 },
       axisTick: { show: false },
       axisLabel: { color: C.text },
-      axisLine: { lineStyle: { color: C.axis } },
+      axisLine: { lineStyle: { color: axisLineColor } },
       boundaryGap: false
     },
     yAxis: [
       {
         type: 'value',
-        name: labels.throughputAxis,
-        nameLocation: 'middle',
-        nameGap: 56,
-        nameTextStyle: { color: C.text, fontSize: 12 },
         min: 0,
         max: linearMax(points.map((p) => p.tps)),
         axisLine: { show: false },
@@ -150,11 +192,18 @@ const buildOption = (
       {
         type: 'log',
         name: labels.ttftP99,
-        nameLocation: 'middle',
-        nameGap: 56,
+        nameLocation: 'end',
+        nameRotate: 0,
+        nameGap: 32,
         // The right axis gets its own amber so the reader ties the scale to the
         // dashed line it belongs to.
-        nameTextStyle: { color: '#b58a17', fontSize: 12 },
+        nameTextStyle: {
+          align: 'right',
+          verticalAlign: 'bottom',
+          padding: [0, -8, 0, 0],
+          color: '#b58a17',
+          fontSize: 12
+        },
         ...(ttftDomain || {}),
         axisLine: { show: false },
         axisTick: { show: false },
@@ -174,19 +223,16 @@ const buildOption = (
           : params?.dataIndex;
         const p = points[idx];
         if (!p) return '';
-        const tag = p.isBest
-          ? '  ★ Best'
-          : p.isPeak
-            ? '  Peak'
-            : p.isOverloaded
-              ? `  ${labels.overloaded}`
-              : // Only reached by a stage that is neither Best/Peak nor
-                // overloaded: the server is still healthy here, it just is not
-                // meeting the target, which is precisely the case the shaded
-                // region exists to name.
-                p.sloPass === false
-                ? `  ${labels.sloBreached}`
-                : '';
+        const latency = latencyValue(p);
+        const tag = [
+          isSloCapacityPoint(p) ? `★ ${labels.primary}` : '',
+          p.isPeak ? labels.peak : '',
+          p.isOverloaded ? labels.overloaded : '',
+          p.isDeclining ? labels.declining : '',
+          p.sloPass === false ? labels.sloBreached : ''
+        ]
+          .filter(Boolean)
+          .join(' · ');
         return tooltipRows(
           [
             {
@@ -195,14 +241,20 @@ const buildOption = (
             },
             {
               color: C.amber,
-              label: `${labels.ttftP99}  ${p.ttftP99 == null ? '-' : fmtMs(p.ttftP99)}`
+              label: `${labels.ttftP99}  ${latency == null ? '-' : fmtMs(latency)}`
             },
             {
               color: C.gray,
               label: `${labels.concurrency}  ${p.conc == null ? '-' : Math.round(p.conc)}`
-            }
+            },
+            ...(isSloCapacityPoint(p) && labels.primaryHint
+              ? [{ color: C.amber, label: labels.primaryHint }]
+              : []),
+            ...(p.isPeak && labels.peakHint
+              ? [{ color: C.green, label: labels.peakHint }]
+              : [])
           ],
-          `${loadAxisName} ${Number(p.load.toFixed(loadDecimals))}${tag}`
+          `${loadAxisName} ${p.load}${tag ? ` · ${tag}` : ''}`
         );
       }
     },
@@ -220,56 +272,89 @@ const buildOption = (
         areaStyle: { color: C.blue, opacity: 0.06 },
         symbolSize: 6,
         markArea: markAreas,
+        markLine:
+          selectedId != null && points.some((point) => point.id === selectedId)
+            ? {
+                silent: true,
+                symbol: 'none',
+                label: { show: false },
+                lineStyle: { color: C.blue, width: 1.5, type: 'dashed' },
+                data: [
+                  {
+                    xAxis: points.findIndex((point) => point.id === selectedId)
+                  }
+                ]
+              }
+            : undefined,
         data: points.map((p, i) => {
-          if (!p.isBest && !p.isPeak && !p.isOverloaded) return p.tps;
-          const color = p.isBest ? '#f5a623' : p.isPeak ? C.green : C.red;
-          // Peak and Overloaded used to be separated by ring colour ALONE —
-          // and `C.green` vs `C.red` measure ΔE 1.8 under deuteranopia, i.e.
-          // the same colour to a red-green colourblind reader. Since these two
-          // carry opposite verdicts ("this is the best it gets" vs "past here
-          // the numbers are not an answer"), that was the one pair on the page
-          // that had to survive without colour. Shape and a text label now
-          // carry it; colour is the third channel, not the only one.
-          // Shapes echo the status glyphs the summary badges already use
-          // (▲ peak · ✕ overloaded — 'diamond' is the nearest ECharts symbol).
-          const symbol = p.isBest
+          if (
+            !isSloCapacityPoint(p) &&
+            !p.isPeak &&
+            !p.isOverloaded &&
+            !p.isDeclining
+          )
+            return p.tps;
+          const color = isSloCapacityPoint(p)
+            ? '#f5a623'
+            : p.isPeak
+              ? C.green
+              : p.isDeclining
+                ? C.amber
+                : C.red;
+          // Shape and text distinguish peak, decline and request overload even
+          // when their status colors cannot be told apart.
+          const symbol = isSloCapacityPoint(p)
             ? 'circle'
             : p.isPeak
               ? 'triangle'
-              : 'diamond';
+              : p.isDeclining
+                ? 'triangle'
+                : 'diamond';
           // A centered label on the first or last stage runs into the y-axis (on
           // the right it lands on top of the axis ticks). Anchor it away from the
           // edge instead of letting it overhang.
           const atEnd = i === points.length - 1;
           const atStart = i === 0;
+          // A continuous decline is labeled once by its shaded region. Keep
+          // isolated decline labels and every point's marker and tooltip.
+          const declineInArea = statusRanges.declining.some(
+            ([start, end]) => i >= start && i <= end
+          );
           return {
             value: p.tps,
             symbol,
+            symbolRotate:
+              p.isDeclining && !isSloCapacityPoint(p) && !p.isPeak ? 180 : 0,
             // The Best marker is the page's single answer, so it outsizes both
             // the curve's own symbols and the small charts' 8px echo of it.
-            symbolSize: p.isBest ? 10 : 8,
+            symbolSize: isSloCapacityPoint(p) ? 10 : 8,
             itemStyle: {
-              color: p.isBest ? '#f5a623' : '#fff',
+              color: isSloCapacityPoint(p) ? '#f5a623' : '#fff',
               borderColor: color,
               borderWidth: 2
             },
             label: {
               show: true,
-              formatter: p.isBest
-                ? '★ Best'
-                : p.isPeak
-                  ? 'Peak'
-                  : labels.overloaded,
+              formatter: [
+                isSloCapacityPoint(p) ? `★ ${labels.primary}` : '',
+                p.isPeak ? labels.peak : '',
+                p.isOverloaded ? labels.overloaded : '',
+                p.isDeclining && !declineInArea ? labels.declining : ''
+              ]
+                .filter(Boolean)
+                .join(' · '),
               // Best above, the other two below: on a saturated curve they sit
               // one category apart and would otherwise overlap.
-              position: (p.isBest ? 'top' : 'bottom') as 'top' | 'bottom',
+              position: (isSloCapacityPoint(p) ? 'top' : 'bottom') as
+                | 'top'
+                | 'bottom',
               distance: 10,
               align: (atEnd ? 'right' : atStart ? 'left' : 'center') as
                 | 'right'
                 | 'left'
                 | 'center',
               offset: [atEnd ? -4 : atStart ? 4 : 0, 0] as [number, number],
-              color: p.isBest ? '#b8860b' : color,
+              color: isSloCapacityPoint(p) ? '#b8860b' : color,
               fontSize: 14,
               fontWeight: 'bold' as const
             }
@@ -278,36 +363,55 @@ const buildOption = (
       },
       {
         name: labels.ttftP99,
+        markLine:
+          latencyThreshold == null
+            ? undefined
+            : {
+                silent: true,
+                symbol: 'none',
+                data: [{ yAxis: latencyThreshold, name: labels.ttftP99 }]
+              },
         type: 'line',
         yAxisIndex: 1,
         z: 4,
         lineStyle: { color: C.amber, width: 2, type: 'dashed' },
         itemStyle: { color: C.amber },
         symbolSize: 5,
-        data: points.map((p) => p.ttftP99)
+        data: points.map((p) => latencyValue(p))
       }
     ]
   };
 };
 
 const LoadSweep: React.FC<Props> = (props) => {
+  const [table, setTable] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const inst = useRef<ECharts | null>(null);
   const { token } = theme.useToken();
+  const axisLineColor =
+    'darkMode' in token && token.darkMode ? token.colorBorder : C.axis;
 
   useEffect(() => {
     if (!ref.current) return;
     if (!inst.current) inst.current = echarts.init(ref.current);
-    inst.current.setOption(buildOption(props, token.colorBorder), true);
+    inst.current.setOption(
+      buildLoadSweepOption(props, token.colorBorder, axisLineColor),
+      true
+    );
+    inst.current.off('click');
+    inst.current.on('click', (event: any) => {
+      const point = props.points[event.dataIndex];
+      if (point) props.onSelect?.(point);
+    });
     inst.current.resize();
-  }, [props, token.colorBorder]);
+  }, [props, token.colorBorder, axisLineColor, table]);
 
   useEffect(() => {
     if (!ref.current) return;
     const ro = new ResizeObserver(() => inst.current?.resize());
     ro.observe(ref.current);
     return () => ro.disconnect();
-  }, []);
+  }, [table]);
 
   useEffect(
     () => () => {
@@ -318,7 +422,53 @@ const LoadSweep: React.FC<Props> = (props) => {
   );
 
   return (
-    <div ref={ref} style={{ width: '100%', height: props.height ?? 330 }} />
+    <Flex
+      component="section"
+      aria-label={props.labels.throughput}
+      vertical
+      gap={8}
+    >
+      {(props.header || props.dataLabels) && (
+        <Flex justify="space-between" align="flex-start" gap={8}>
+          {props.header}
+          {props.dataLabels && (
+            <ReportDataToggle
+              table={table}
+              labels={props.dataLabels}
+              onToggle={() => {
+                inst.current?.dispose();
+                inst.current = null;
+                setTable(!table);
+              }}
+            />
+          )}
+        </Flex>
+      )}
+      {table ? (
+        <ReportChartData
+          points={props.points}
+          selectedId={props.selectedId}
+          onSelect={props.onSelect}
+          loadAxisName={props.loadAxisName}
+          columns={[
+            {
+              key: 'throughput',
+              title: props.labels.throughput,
+              value: (point) => point.tps,
+              format: fmtTpsFull
+            },
+            {
+              key: 'latency',
+              title: props.labels.ttftP99,
+              value: props.latencyValue,
+              format: fmtMs
+            }
+          ]}
+        />
+      ) : (
+        <div ref={ref} style={{ width: '100%', height: props.height ?? 330 }} />
+      )}
+    </Flex>
   );
 };
 

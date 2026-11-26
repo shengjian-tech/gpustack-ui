@@ -1,17 +1,17 @@
 import { routeCacheAtom, setRouteCache } from '@/atoms/route-cache';
 import { userAtom } from '@/atoms/user';
+import { getCoreUIProviderProps } from '@/components/core-ui-provider-props';
 import DarkMask from '@/components/dark-mask';
 import '@/components/iconfont/iconfont.js';
 import PluginExtraFields from '@/components/plugin-extra-fields';
 import routeCachekey from '@/config/route-cachekey';
-import { DEFAULT_ENTER_PAGE, GPUSTACK_API_BASE_URL } from '@/config/settings';
-import { COLOR_PRIMARY } from '@/config/theme';
+import { DEFAULT_ENTER_PAGE } from '@/config/settings';
 import useCurrentUser from '@/hooks/use-current-user';
 import useTableFetch from '@/hooks/use-table-fetch';
 import useUserSettings from '@/hooks/use-user-settings';
-import useUserSettingsStorage from '@/hooks/use-user-settings-storage';
 import useAddResource from '@/pages/dashboard/hooks/use-add-resource';
 import { logout } from '@/pages/login/apis';
+import { canInitializeConsole, getGPUStackPlugin } from '@/plugins';
 import { didInitialStateProbe, probeAccessFlags } from '@/utils/access-probes';
 import {
   readColumnSettings,
@@ -28,11 +28,9 @@ import {
   Link,
   Outlet,
   dropByCacheKey,
-  getAllLocales,
   history,
   matchRoutes,
   request,
-  setLocale,
   useAccess,
   useAppData,
   useIntl,
@@ -43,14 +41,14 @@ import {
 import { App, ConfigProvider, Modal } from 'antd';
 import { useAtom } from 'jotai';
 import 'overlayscrollbars/overlayscrollbars.css';
-import { useEffect, useMemo, useRef } from 'react';
+import { Fragment, useEffect, useMemo, useRef } from 'react';
 import { PageContainerInner } from '../pages/_components/page-box';
+import AccessLayout from './access-layout';
+import ErrorBoundary from './error-boundary';
 import Exception from './Exception';
+import { ExtraContent } from './extraRender';
 import './Layout.css';
 import { LogoIcon, SLogoIcon } from './Logo';
-import ErrorBoundary from './error-boundary';
-import { ExtraContent } from './extraRender';
-import SiderMenu from './sider-menu';
 
 const CHECK_RESOURCE_PATH = [
   '/resources/workers',
@@ -124,6 +122,7 @@ export default (props: any) => {
   const location = useLocation();
   const navigate = useNavigate();
   const intl = useIntl();
+  const coreUIProviderProps = getCoreUIProviderProps(userSettings, intl);
   const { clientRoutes } = useAppData();
   const requestResourceRef = useRef<boolean>(false);
 
@@ -145,47 +144,28 @@ export default (props: any) => {
   const access = useAccess();
   const probedForUserRef = useRef<string | null>(null);
 
-  // Backfill the access probes (cluster / resource-events) once we're in
-  // the authenticated shell. `getInitialState` runs only once at app
-  // boot and can't probe on the login page (no session => 401), so after
-  // a first login the flags arrive here as `undefined` — which the
-  // access predicate treats as "don't restrict", flashing GPU Service /
-  // the full Usage page on until a manual refresh. This layout mounts
-  // only post-auth (login is `layout:false`) and on every entry, so it's
-  // the reliable place to resolve them.
-  //
-  // The effect is keyed on the user IDENTITY, not on the flag values —
-  // gating on the flags is what made this fragile (on a refresh
-  // `getInitialState` commits `currentUser` and the flags in the same
-  // update, so a flag-gated effect sees them already-known and never
-  // fires). Whether to actually hit the network is decided by the
-  // module-scoped `didInitialStateProbe()` marker, which is true only
-  // when `getInitialState` already probed for an authenticated user this
-  // page load (the refresh path) — so we skip the duplicate request there
-  // but still probe on the SPA-login path. Keying on identity also
-  // re-probes correctly if the signed-in user changes.
+  // Capability probes are business requests. A setup/recovery shell must
+  // resolve startup permission before issuing them on a SPA login.
   const currentUser = initialState?.currentUser;
   const username = currentUser?.username;
 
   useEffect(() => {
-    if (!username || !setInitialState) {
+    if (!username || !setInitialState || probedForUserRef.current === username)
       return;
-    }
-    if (probedForUserRef.current === username) {
-      return;
-    }
-    probedForUserRef.current = username;
-    // The refresh path already resolved the flags inside `getInitialState`
-    // for this user — don't issue a duplicate probe.
-    if (didInitialStateProbe()) {
-      return;
-    }
-    probeAccessFlags().then((accessFlags) => {
-      setInitialState((prev: any) => ({
-        ...prev,
-        ...accessFlags
-      }));
-    });
+    let current = true;
+    const initialize = async () => {
+      if (!(await canInitializeConsole(request)) || !current) return;
+      probedForUserRef.current = username;
+      if (didInitialStateProbe()) return;
+      const accessFlags = await probeAccessFlags();
+      if (current) {
+        setInitialState((previous: any) => ({ ...previous, ...accessFlags }));
+      }
+    };
+    initialize();
+    return () => {
+      current = false;
+    };
   }, [username, setInitialState]);
 
   const userConfig = {
@@ -222,6 +202,12 @@ export default (props: any) => {
     showShortcuts: () => {},
     notFound: <span>404 not found</span>
   };
+
+  const ConsoleGuard = getGPUStackPlugin()?.components?.ConsoleGuard;
+  const Guard = ConsoleGuard || Fragment;
+  const guardProps = ConsoleGuard
+    ? { onLogout: runtimeConfig.logout, AccessLayout }
+    : {};
 
   const coreUISlots = useMemo(() => ({ ExtraContent }), []);
 
@@ -378,24 +364,11 @@ export default (props: any) => {
           avoid, and would need the height chain rebuilt for ProLayout. */}
       <App component={false}>
         <CoreUIProvider
-          config={{
-            apiBaseUrl: GPUSTACK_API_BASE_URL,
-            theme: userSettings.theme,
-            iconUrl: '',
-            isDarkTheme: userSettings.isDarkTheme,
-            defaultColorPrimary: COLOR_PRIMARY
-          }}
+          {...coreUIProviderProps}
           hooks={{
-            useUserSettings,
-            useUserSettingsStorage,
-            useIntl,
+            ...coreUIProviderProps.hooks,
             useCurrentUser,
             useTableFetch
-          }}
-          i18n={intl}
-          locale={{
-            getAllLocales: getAllLocales,
-            setLocale: setLocale
           }}
           services={{
             request: request,
@@ -414,55 +387,55 @@ export default (props: any) => {
           slots={coreUISlots}
           access={{ Access, useAccess }}
         >
-          <DarkMask></DarkMask>
-          <ProLayout
-            fixSiderbar
-            fixedHeader={true}
-            breadcrumbRender={false}
-            route={route}
-            location={location}
-            title={userConfig.title}
-            navTheme={userSettings.theme}
-            layout="top"
-            contentWidth="Fixed"
-            contentStyle={{
-              paddingBlock: 0,
-              paddingInline: 0
-            }}
-            openKeys={false}
-            disableMobile={true}
-            siderWidth={220}
-            onCollapse={onCollapse}
-            onMenuHeaderClick={onMenuHeaderClick}
-            menuHeaderRender={renderMenuHeader}
-            collapsed={userSettings.collapsed}
-            onPageChange={onPageChange}
-            formatMessage={formatMessage}
-            menu={{
-              locale: true,
-              type: 'group'
-            }}
-            splitMenus={true}
-            logo={userSettings.collapsed ? <SLogoIcon /> : <LogoIcon />}
-            menuItemRender={menuItemRender}
-            {...runtimeConfig}
-            ErrorBoundary={ErrorBoundary}
-          >
-            <PluginExtraFields name="GlobalBanner" />
-            <Exception
-              route={matchedRoute}
-              notFound={runtimeConfig?.notFound}
-              noFound={runtimeConfig?.notFound}
-              unAccessible={runtimeConfig?.unAccessible}
-              noAccessible={runtimeConfig?.notAccessible}
+          <Guard key={currentUser?.id} {...guardProps}>
+            <DarkMask></DarkMask>
+            <ProLayout
+              fixSiderbar
+              fixedHeader={true}
+              breadcrumbRender={false}
+              route={route}
+              location={location}
+              title={userConfig.title}
+              navTheme={userSettings.theme}
+              layout="top"
+              contentWidth="Fixed"
+              contentStyle={{
+                paddingBlock: 0,
+                paddingInline: 0
+              }}
+              openKeys={false}
+              disableMobile={true}
+              siderWidth={220}
+              onCollapse={onCollapse}
+              onMenuHeaderClick={onMenuHeaderClick}
+              menuHeaderRender={renderMenuHeader}
+              collapsed={userSettings.collapsed}
+              onPageChange={onPageChange}
+              formatMessage={formatMessage}
+              menu={{
+                locale: true,
+                type: 'group'
+              }}
+              splitMenus={true}
+              logo={userSettings.collapsed ? <SLogoIcon /> : <LogoIcon />}
+              menuItemRender={menuItemRender}
+              {...runtimeConfig}
+              ErrorBoundary={ErrorBoundary}
             >
-              <PageContainerInner key={pageContainerKey}>
-                <Outlet />
-              </PageContainerInner>
-            </Exception>
-            {NoResourceModal}
-            {contextHolder}
-          </ProLayout>
+              <PluginExtraFields name="GlobalBanner" />
+              <Exception
+                route={matchedRoute}
+                notFound={runtimeConfig?.notFound}
+                noFound={runtimeConfig?.notFound}
+              >
+                <PageContainerInner key={pageContainerKey}>
+                  <Outlet />
+                </PageContainerInner>
+              </Exception>
+              {NoResourceModal}
+              {contextHolder}
+            </ProLayout>
+          </Guard>
         </CoreUIProvider>
       </App>
     </ConfigProvider>

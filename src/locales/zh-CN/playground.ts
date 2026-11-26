@@ -1,4 +1,7 @@
 export default {
+  'playground.image.compare.invalidParameters': '请检查这些参数：{fields}。',
+  'playground.image.compare.applyFailed':
+    '无法将参数应用到这些模型：{models}。',
   'playground.system.tips': '在这里输入系统消息',
   'playground.title': '试验场',
   'playground.system': '系统',
@@ -172,5 +175,39 @@ export default {
     '仅使用说话人嵌入（不使用上下文学习）',
   'playground.params.streamMode': '启用流式输出',
   'playground.speech.rules.refAudio':
-    '设置参考音频文本或仅使用说话人嵌入的任意一项。'
+    '设置参考音频文本或仅使用说话人嵌入的任意一项。',
+  'playground.decision.state': '状态',
+  'playground.decision.state.tooltip':
+    '纯文本，或 JSON 对象/数组（如聊天消息），描述决策所依据的情境。',
+  'playground.decision.state.invalidJson': 'JSON 无效：{message}',
+  'playground.decision.state.required': '请输入状态。',
+  'playground.decision.run.noModel': '请先选择模型',
+  'playground.decision.run': '运行决策',
+  'playground.decision.run.scope': '使用当前状态和全部问题进行决策。',
+  'playground.decision.answers.expand': '展开回答',
+  'playground.decision.answers.collapse': '折叠回答',
+  'playground.decision.answers.resize': '调整回答区高度',
+  'playground.decision.answers.resize.tooltip': '拖动或使用方向键调整高度。',
+  'playground.decision.questions': '问题',
+  'playground.decision.questions.type.choice': '选择题',
+  'playground.decision.questions.type.score': '评分题',
+  'playground.decision.questions.type.noul': '是非题',
+  'playground.decision.questions.format': '格式化',
+  'playground.decision.questions.invalidJson': 'JSON 无效：{message}',
+  'playground.decision.questions.notObject': '问题必须是 JSON 对象。',
+  'playground.decision.answers': '回答',
+  'playground.decision.answers.placeholder': '运行后查看决策结果',
+  'playground.decision.answers.empty': '响应中没有回答。',
+  'playground.decision.answer.choice': '选择',
+  'playground.decision.answer.score': '评分',
+  'playground.decision.answer.confidence': '置信度',
+  'playground.decision.images.upload': '图片',
+  'playground.decision.images.copyPlaceholder': '复制占位符',
+  'playground.decision.images.notReferenced': '未被引用',
+  'playground.decision.assets': '资产',
+  'playground.decision.assets.tooltip':
+    '以 assets 映射发送的图片。在 state 或 questions(指令、判据)的任意字符串中通过占位符(如 img-1)引用。',
+  'playground.decision.assets.empty': '暂无资产。上传图片后可用 img-N 引用。',
+  'playground.decision.assets.deletedStillReferenced':
+    '已从 Assets 移除，但 Questions 中仍引用 {placeholders}。请按需调整问题。'
 };

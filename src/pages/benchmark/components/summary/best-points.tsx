@@ -1,14 +1,27 @@
 import { useIntl } from '@umijs/max';
-import { Flex, Tooltip } from 'antd';
+import { Button, Flex, Tooltip } from 'antd';
 import { createStyles } from 'antd-style';
 import { round } from 'lodash';
 import React from 'react';
-import { loadAxisLabelId, loadValueDecimals } from '../../config';
+import { loadAxisLabelId } from '../../config';
 import { useDetailContext } from '../../config/detail-context';
-import { SLO_SUCCESS_FLOOR, StagePoint, pctDelta } from './metrics';
+import {
+  getPrimaryResultRate,
+  hasSloTargets
+} from '../../utils/primary-result';
+import LatencySummary from './latency-summary';
+import {
+  SLO_SUCCESS_FLOOR,
+  StagePoint,
+  configuredSloMetrics,
+  isSloCapacityPoint,
+  sloBoundary
+} from './metrics';
+import { formatThresholdComparison } from './threshold-comparison';
 
-// One horizontal band: the payoff number on the left, the operating point's six
-// defining metrics in a single row, and the "why this one" reasoning on the right.
+// One summary band: capacity, operating metrics, compact latency groups, and
+// SLO evidence. Reserve space for the latency groups instead of squeezing them
+// into the same equal-width tracks as the throughput metrics.
 // The success rate on the right is THIS POINT's, standing as a credential on the
 // headline throughput; the RUN-wide rate is a separate pill on the Detailed
 // metrics header, where a 100% run has nothing to say.
@@ -18,8 +31,9 @@ const useStyles = createStyles(({ css }) => ({
     align-items: stretch;
     gap: 24px;
     flex-wrap: wrap;
-    border: 1px solid var(--ant-color-border-secondary);
-    border-radius: var(--ant-border-radius);
+    border: 1px solid
+      var(--benchmark-summary-section-border, var(--ant-color-border));
+    border-radius: var(--ant-border-radius-lg);
     padding: 16px 20px;
     .col-hero {
       flex: none;
@@ -29,6 +43,7 @@ const useStyles = createStyles(({ css }) => ({
       display: flex;
       flex-direction: column;
       gap: 8px;
+      justify-content: center;
     }
     .caption {
       display: flex;
@@ -39,9 +54,14 @@ const useStyles = createStyles(({ css }) => ({
       color: var(--ant-color-text);
     }
     .hero {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
+      padding: 0;
+      border: 0;
+      height: auto;
+      align-self: flex-start;
+      font: inherit;
+    }
+    .hero.ant-btn:hover {
+      background: transparent;
     }
     .hero .v {
       font-size: 40px;
@@ -53,27 +73,57 @@ const useStyles = createStyles(({ css }) => ({
     }
     .hero .u {
       font-size: 15px;
-      color: var(--ant-color-text-tertiary);
+      color: var(--ant-color-text-secondary);
     }
     .col-stats {
       flex: 1 1 560px;
       min-width: 0;
-      display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 8px;
       align-items: center;
     }
-    @media (max-width: 1100px) {
-      .col-stats {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        row-gap: 16px;
-      }
+    .col-stats:not(.slo-stats) {
+      display: grid;
+      grid-template-columns: repeat(var(--stat-count), minmax(0, 1fr));
+      gap: 8px;
+    }
+    &.slo-summary .col-hero {
+      min-width: 180px;
+      max-width: 220px;
+    }
+    .col-stats.slo-stats {
+      align-items: start;
+      align-self: start;
+    }
+    .operating-stats {
+      flex: 1 1 calc(4 * 112px + 3 * var(--ant-margin));
+      min-width: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+      gap: var(--ant-margin);
+      align-items: start;
+    }
+    .latency-stats {
+      flex: 1 1
+        calc(var(--latency-count) * 112px + (var(--latency-count) - 1) * 36px);
+      min-width: 0;
+      max-width: min(100%, var(--latency-width, 540px));
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+      column-gap: 36px;
+      row-gap: var(--ant-margin);
+    }
+    &.slo-summary .col-why {
+      flex: 0 0 380px;
+      min-width: 0;
+      max-width: 100%;
+      padding-left: var(--ant-padding-lg);
+      justify-content: flex-start;
     }
     .stat .k {
       font-size: 12px;
-      color: var(--ant-color-text-tertiary);
-      white-space: nowrap;
+      color: var(--ant-color-text-secondary);
+      white-space: normal;
       margin-bottom: 8px;
+      line-height: 20px;
     }
     .stat .b {
       display: flex;
@@ -90,7 +140,7 @@ const useStyles = createStyles(({ css }) => ({
     }
     .stat .b .u {
       font-size: 11px;
-      color: var(--ant-color-text-tertiary);
+      color: var(--ant-color-text-secondary);
     }
     .col-why {
       flex: 0 1 300px;
@@ -133,14 +183,29 @@ const useStyles = createStyles(({ css }) => ({
     .why .cost {
       color: var(--color-status-error-text);
     }
-    .why .capacity {
-      cursor: help;
+    .why .improvement {
+      color: var(--color-status-success-text);
     }
-    .why .capacity b {
-      font-weight: 600;
-      color: var(--ant-color-text);
+    .slo-boundary {
+      padding-top: var(--ant-padding-xs);
+      border-top: 1px solid var(--ant-color-border-secondary);
+    }
+    .boundary-heading {
+      width: 100%;
+    }
+    .boundary-heading strong {
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .boundary-load {
+      color: var(--ant-color-text-secondary);
+      white-space: nowrap;
+    }
+    .boundary-load .ant-btn {
+      font-size: 12px;
+    }
+    .failure-line {
       font-variant-numeric: tabular-nums;
-      margin-left: 5px;
     }
     /* SLO budget: pills, so an SLO run makes its thresholds explicit next to the
        point that was chosen to satisfy them. */
@@ -158,6 +223,46 @@ const useStyles = createStyles(({ css }) => ({
       padding: 0 8px;
       white-space: nowrap;
     }
+    @media (max-width: 1680px) {
+      .col-stats:not(.slo-stats) {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        row-gap: var(--ant-margin);
+      }
+    }
+    @media (max-width: 1200px) {
+      &.slo-summary .col-why {
+        flex-basis: 100%;
+        padding-left: 0;
+        border-left: none;
+        padding-top: var(--ant-padding);
+        border-top: 1px solid var(--ant-color-border-secondary);
+      }
+    }
+    @media (max-width: 600px) {
+      .col-hero,
+      &.slo-summary .col-hero {
+        min-width: 0;
+        max-width: 100%;
+        width: 100%;
+        padding-right: 0;
+        border-right: none;
+      }
+      .col-stats {
+        flex-basis: 100%;
+      }
+      .col-stats:not(.slo-stats) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .col-why {
+        min-width: 0;
+        padding-left: 0;
+        border-left: none;
+        flex-basis: 100%;
+      }
+      .stat .b .n {
+        font-size: 14px;
+      }
+    }
   `
 }));
 
@@ -173,186 +278,287 @@ const BestPoints: React.FC<BestPointsProps> = ({ points, onSelect }) => {
   const t = (id: string, values?: Record<string, string | number>) =>
     intl.formatMessage({ id }, values);
 
-  const best = points.find((p) => p.isBest);
-  if (!best) {
-    return null;
-  }
+  // Keep the server-selected measurement visible while the search is running,
+  // without presenting this snapshot as the final peak or SLO boundary. Older
+  // workers omit the provisional flag, so the running state is also checked.
+  const isLive =
+    detailData?.validity?.in_progress || detailData?.state === 'running';
 
-  const dec = loadValueDecimals(detailData);
+  const best = points.find((p) => p.isBest);
+  const hasSlo = hasSloTargets(detailData);
+  if (!best) {
+    const awaitingPrimary = getPrimaryResultRate(detailData) != null;
+    return hasSlo && points.length > 0 && !awaitingPrimary && !isLive ? (
+      <Flex className={styles.wrapper} role="status">
+        {t('benchmark.detail.result.noSloPoint')}
+      </Flex>
+    ) : null;
+  }
+  if (hasSlo && !isSloCapacityPoint(best) && !isLive) return null;
+
   const isConc = loadAxisLabelId(detailData) === 'benchmark.form.concurrency';
+  const isSearch = detailData?.auto_tune === true;
   const loadUnit = t(
     isConc
       ? 'benchmark.table.best.unit.concurrency'
       : 'benchmark.table.best.unit.rate'
   );
-
-  const peak = points.find((p) => p.isPeak);
-
-  // Reason 1 — the credential on the headline number: was this throughput
-  // delivered, or reached by dropping requests? A peak measured while 20% of
-  // requests failed is not a peak anyone can run at.
-  //
-  // This is THIS POINT's success rate, not the run's. Every other figure in the
-  // card belongs to the best point, and the run-wide rate already has its own
-  // capsule in the section header (with the probe excluded from its denominator).
-  //
-  // It replaced "+N% throughput over {previous stage}", which got less meaningful
-  // the better the search became: Phase 2 converges AROUND the peak, so once it
-  // works the previous stage is one req/s away and the reader is told the best
-  // point beats a neighbour that exists only because the algorithm bisected there.
+  const bracket = detailData?.validity?.slo_bracket;
   const okRate = best.total > 0 ? best.ok / best.total : null;
-  // Rounded ONCE, and the threshold is then read off the displayed figure: judging
-  // the raw ratio makes 0.9496 render "95%" while colouring it as a breach, so the
-  // badge would contradict its own number on exactly the boundary it exists for.
   const okPct = okRate == null ? null : round(okRate * 100, 1);
-  // Reason 2 — what pushing on to the throughput peak would cost. Latency is
-  // compared on p99, the metric an SLO is actually written against.
-  const peakGain =
-    peak && peak.tps != null && best.tps != null
-      ? pctDelta(best.tps, peak.tps)
-      : null;
-  const peakLatencyCost =
-    peak && peak.ttftP99 != null && best.ttftP99 != null
-      ? pctDelta(best.ttftP99, peak.ttftP99)
-      : null;
-
-  // Only meaningful for an SLO run; `slo_boundary_located` is absent for the rest.
-  const sloCapacity = detailData?.slo_met_rate ?? null;
-  const boundaryLocated = detailData?.validity?.slo_boundary_located === true;
-
-  // TPOT here is the decode-only metric the table shows: the thresholds, the
-  // stage verdicts and the server's slo_met_rate all sit on that one basis.
-  const sloTargets: string[] = (
-    [
-      [detailData?.slo_avg_ttft_ms, 'TTFT Avg'],
-      [detailData?.slo_p95_ttft_ms, 'TTFT p95'],
-      [detailData?.slo_p99_ttft_ms, 'TTFT p99'],
-      [detailData?.slo_avg_tpot_ms, 'TPOT Avg'],
-      [detailData?.slo_p95_tpot_ms, 'TPOT p95'],
-      [detailData?.slo_p99_tpot_ms, 'TPOT p99'],
-      [detailData?.slo_avg_latency_ms, 'Latency Avg'],
-      [detailData?.slo_p95_latency_ms, 'Latency p95'],
-      [detailData?.slo_p99_latency_ms, 'Latency p99']
-    ] as Array<[number | undefined, string]>
-  )
-    .filter(([v]) => v != null)
-    .map(([v, label]) => `${label} ≤ ${v} ms`);
-
-  // Sub-millisecond TPOT is normal on small models, so a whole-number render
-  // would collapse every value to "0".
-  const fmt = (v: number | null, digits?: number) =>
+  const configured = configuredSloMetrics(
+    best,
+    detailData as unknown as Record<string, unknown>,
+    t
+  );
+  const fmt = (v: number | null | undefined, digits?: number) =>
     v == null
       ? '-'
       : round(v, digits ?? (Math.abs(v) < 10 ? 2 : 0)).toLocaleString();
-
-  const stats: Array<{ k: string; v: string; u?: string }> = [
+  // Match stage labels in the table and charts without rounding or locale changes.
+  const fmtLoad = (value: number) => String(value);
+  const title = isLive
+    ? 'benchmark.detail.result.currentMeasured'
+    : hasSlo
+      ? isConc
+        ? 'benchmark.detail.result.sloConcurrency'
+        : 'benchmark.detail.result.sloRate'
+      : isSearch
+        ? 'benchmark.detail.result.totalPeak'
+        : 'benchmark.detail.result.measured';
+  const stats = [
+    ...(!hasSlo
+      ? [
+          {
+            k: t(
+              isConc
+                ? 'benchmark.detail.stage.configuredConcurrency'
+                : 'benchmark.detail.stage.configuredRate'
+            ),
+            v: fmtLoad(best.load),
+            u: loadUnit
+          },
+          {
+            k: t('benchmark.detail.stage.measuredRate'),
+            v: fmt(best.achievedRate, 2),
+            u: 'req/s'
+          }
+        ]
+      : []),
     {
-      k: t(loadAxisLabelId(detailData)),
-      v: String(round(best.load, dec)),
-      u: loadUnit
+      k: t('benchmark.detail.stage.measuredConcurrency'),
+      v: fmt(best.conc, 2)
     },
-    {
-      k: t('benchmark.detail.requests.concurrency'),
-      v: fmt(best.conc, 0)
-      // u: t('benchmark.detail.unit.avg')
-    },
+    ...(hasSlo
+      ? [
+          {
+            k: t('benchmark.detail.percentile.total'),
+            v: fmt(best.tps),
+            u: 'tok/s'
+          }
+        ]
+      : []),
     {
       k: t('benchmark.detail.percentile.input'),
-      v: fmt(best.inTps, 0),
+      v: fmt(best.inTps),
       u: 'tok/s'
     },
     {
       k: t('benchmark.detail.percentile.output'),
-      v: fmt(best.outTps, 0),
+      v: fmt(best.outTps),
       u: 'tok/s'
     },
-    // Both latencies on p99, not one tail and one average: the two numbers sit
-    // side by side and are read against each other, so mixing the aggregations
-    // invites comparing a tail to a mean. The averages are in the stage detail.
-    { k: 'TTFT p99', v: fmt(best.ttftP99), u: 'ms' },
-    { k: 'TPOT p99', v: fmt(best.tpotP99), u: 'ms' }
+    ...(!hasSlo
+      ? [
+          {
+            k: t('benchmark.detail.metric.ttftP99'),
+            v: fmt(best.ttftP99),
+            u: 'ms'
+          },
+          {
+            k: t('benchmark.detail.metric.tpotP99'),
+            v: fmt(best.tpotP99),
+            u: 'ms'
+          },
+          {
+            k: t('benchmark.detail.metric.itlP99'),
+            v: fmt(best.itlP99),
+            u: 'ms'
+          }
+        ]
+      : [])
   ];
+  const latencyMetrics = [
+    'ttft',
+    'tpot',
+    'itl',
+    ...(configured.some((m) => m.field.includes('_latency_'))
+      ? ['latency' as const]
+      : [])
+  ] as const;
+  const boundary = sloBoundary(
+    points,
+    detailData as unknown as Record<string, unknown>
+  );
+  const failed = boundary.point
+    ? configuredSloMetrics(
+        boundary.point,
+        detailData as unknown as Record<string, unknown>,
+        t
+      ).filter((m) => boundary.failed.some((check) => check.field === m.field))
+    : [];
+  const failureValue = (m: (typeof failed)[number]) => {
+    if (m.value == null || !Number.isFinite(m.value) || m.value <= 0) {
+      return t('benchmark.detail.slo.measurementUnavailable');
+    }
+    const comparison = formatThresholdComparison(m.value, m.threshold);
+    return comparison
+      ? `${comparison.actual} > ${comparison.threshold} ms`
+      : t('benchmark.detail.slo.measurementUnavailable');
+  };
+  const failureText = (m: (typeof failed)[number]) =>
+    `${m.label}: ${failureValue(m)}`;
+  const successComparison =
+    boundary.successFailed && boundary.point && boundary.point.total > 0
+      ? formatThresholdComparison(
+          (boundary.point.ok / boundary.point.total) * 100,
+          SLO_SUCCESS_FLOOR * 100
+        )
+      : null;
+  const boundaryLocated = detailData?.validity?.slo_boundary_located === true;
+  const capacityHint =
+    hasSlo && !isLive ? (
+      <>
+        {t(
+          boundaryLocated
+            ? 'benchmark.detail.slo.capacity.locatedHint'
+            : 'benchmark.detail.slo.capacity.floorHint'
+        )}
+        {boundaryLocated && bracket?.[0] != null && bracket?.[1] != null && (
+          <>
+            {' '}
+            {t('benchmark.detail.result.boundaryPair', {
+              pass: fmtLoad(bracket[0]),
+              fail: fmtLoad(bracket[1]),
+              unit: loadUnit
+            })}
+          </>
+        )}
+      </>
+    ) : undefined;
+
+  const statisticItems = stats.map((s) => (
+    <div className="stat" key={s.k}>
+      <Flex gap={4} align="center" className="k">
+        <span>{s.k}</span>
+        {s.u && <span>({s.u})</span>}
+      </Flex>
+      <span className="b">
+        <span className="n">{s.v}</span>
+      </span>
+    </div>
+  ));
 
   return (
-    <div className={styles.wrapper} onClick={() => onSelect(best)}>
-      <div className="col-hero">
-        <div className="caption">
-          <span>⭐</span>
-          {t('benchmark.detail.summary.recommendation')}
-        </div>
-        <div className="hero">
-          {/* Computed from the point, never a fixed string: the moment the hero
-              and the chart read different sources they start disagreeing. */}
-          <span className="v">{round(best.tps ?? 0, 0).toLocaleString()}</span>
-          <span className="u">tok/s</span>
-        </div>
-        <div className="caption" style={{ fontWeight: 400 }}>
-          <span style={{ color: 'var(--ant-color-text-tertiary)' }}>
-            {t('benchmark.detail.throughput.totalToken')}
-          </span>
-        </div>
-      </div>
-
-      <div className="col-stats">
-        {stats.map((s) => (
-          <div className="stat" key={s.k}>
-            <Flex gap={4} align="center" className="k">
-              <div>{s.k}</div>
-              {s.u && <div>({s.u})</div>}
+    <Flex
+      className={[styles.wrapper, hasSlo && 'slo-summary']
+        .filter(Boolean)
+        .join(' ')}
+    >
+      <Flex vertical className="col-hero">
+        <div className="caption">{t(title)}</div>
+        <Tooltip title={capacityHint} trigger={['hover', 'focus']}>
+          <Button
+            type="text"
+            className="hero"
+            aria-label={t('benchmark.detail.result.selectMeasuredPoint', {
+              load: fmtLoad(best.load),
+              unit: loadUnit
+            })}
+            onClick={() => onSelect(best)}
+          >
+            <Flex component="span" align="baseline" gap={8}>
+              <span className="v">
+                {hasSlo ? fmtLoad(best.load) : fmt(best.tps, 0)}
+              </span>
+              <span className="u">{hasSlo ? loadUnit : 'tok/s'}</span>
             </Flex>
-            <div className="b">
-              <span className="n">{s.v}</span>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div className="col-why">
-        {sloTargets.length > 0 && (
-          <div className="slo">
-            {sloTargets.map((s) => (
-              <span className="pill" key={s}>
-                {s}
-              </span>
-            ))}
-          </div>
-        )}
-        {/* The SLO capacity, stated as what it actually is. Without a measured
-            breach above it the number is a FLOOR, not the boundary — rendering
-            "256" flat would invent a ceiling nobody measured, and capacity
-            planning would then be done against it. */}
-        {sloCapacity != null && (
-          <div className="why">
-            <Tooltip
-              title={t(
-                boundaryLocated
-                  ? 'benchmark.detail.slo.capacity.locatedHint'
-                  : 'benchmark.detail.slo.capacity.floorHint'
-              )}
+          </Button>
+        </Tooltip>
+      </Flex>
+      <Flex
+        wrap={hasSlo}
+        gap={hasSlo ? 'var(--ant-margin-lg)' : undefined}
+        className={hasSlo ? 'col-stats slo-stats' : 'col-stats'}
+        style={
+          {
+            '--stat-count': stats.length + (hasSlo ? latencyMetrics.length : 0),
+            '--latency-width': latencyMetrics.length > 3 ? '700px' : '540px'
+          } as React.CSSProperties
+        }
+      >
+        {hasSlo ? (
+          <>
+            <div className="operating-stats">{statisticItems}</div>
+            <div
+              className="latency-stats"
+              style={
+                {
+                  '--latency-count': latencyMetrics.length
+                } as React.CSSProperties
+              }
             >
-              <span className="capacity">
-                {t('benchmark.detail.slo.capacity')}
-                <b>
-                  {boundaryLocated ? '' : '≥ '}
-                  {round(sloCapacity, dec)} {loadUnit}
-                </b>
-              </span>
-            </Tooltip>
-          </div>
+              {latencyMetrics.map((metric) => (
+                <LatencySummary key={metric} metric={metric} point={best} />
+              ))}
+            </div>
+          </>
+        ) : (
+          statisticItems
+        )}
+      </Flex>
+      <Flex vertical gap={8} className="col-why">
+        {hasSlo && (
+          <>
+            <Flex wrap="wrap" gap={6} className="slo">
+              {configured.slice(0, 2).map((m) => (
+                <span
+                  className="pill"
+                  key={m.field}
+                >{`${m.label} ≤ ${m.threshold} ms`}</span>
+              ))}
+              {configured.length > 2 && (
+                <Tooltip
+                  title={
+                    <Flex vertical gap={4}>
+                      {configured.slice(2).map((m) => (
+                        <span
+                          key={m.field}
+                        >{`${m.label} ≤ ${m.threshold} ms`}</span>
+                      ))}
+                    </Flex>
+                  }
+                  trigger={['hover', 'focus']}
+                >
+                  <span
+                    className="pill"
+                    tabIndex={0}
+                    aria-label={t('benchmark.detail.slo.moreTargets', {
+                      count: configured.length - 2
+                    })}
+                  >
+                    +{configured.length - 2}
+                  </span>
+                </Tooltip>
+              )}
+            </Flex>
+          </>
         )}
         {okPct != null && (
-          <div className="why">
-            {/* SLO_SUCCESS_FLOOR is the floor the engine itself judges a point on
-                (below it a stage counts as overloaded and fails the SLO whatever
-                its latencies say), so the badge switches colour there rather than
-                at a number chosen for the display.
-                Below it the badge is a WARNING, not neutral: the stage table marks
-                the same fact in red, and grey would say nothing happened. Warning
-                rather than error because the recommendation still stands — it is a
-                caveat on the headline number, not a failed run. */}
+          <Flex gap={8} className="why">
             <span
               className={
-                okPct >= SLO_SUCCESS_FLOOR * 100 ? 'badge up' : 'badge warn'
+                okRate! >= SLO_SUCCESS_FLOOR ? 'badge up' : 'badge warn'
               }
             >
               {okPct}%
@@ -363,43 +569,78 @@ const BestPoints: React.FC<BestPointsProps> = ({ points, onSelect }) => {
                 total: best.total
               })}
             </span>
-          </div>
+          </Flex>
         )}
-        {peak && peakGain != null && (
-          <div className="why">
-            <span className={`badge ${peakGain > 5 ? 'up' : 'flat'}`}>
-              +{peakGain}%
-            </span>
-            <span>
-              {/* The cost half carries the whole point of the sentence, so it is
-                  the coloured fragment — hence rich values rather than a plain
-                  interpolated string. Without a measured p99 the clause is
-                  dropped instead of guessed. */}
-              {peakLatencyCost != null
-                ? intl.formatMessage(
-                    { id: 'benchmark.detail.reason.peakTradeoff' },
-                    {
-                      rate: round(peak.load, dec),
-                      unit: loadUnit,
-                      gain: peakGain,
-                      cost: (
-                        <span className="cost" key="cost">
-                          {peakLatencyCost > 0 ? '+' : ''}
-                          {peakLatencyCost}%
-                        </span>
-                      )
-                    }
-                  )
-                : t('benchmark.detail.reason.peakTradeoffPlain', {
-                    rate: round(peak.load, dec),
-                    unit: loadUnit,
-                    gain: peakGain
-                  })}
-            </span>
-          </div>
+        {hasSlo && !isLive && (
+          <Flex vertical gap={4} className="why slo-boundary" role="note">
+            {boundary.point ? (
+              <>
+                <Flex
+                  align="center"
+                  justify="space-between"
+                  gap={12}
+                  className="boundary-heading"
+                >
+                  <strong>{t('benchmark.detail.slo.boundary')}</strong>
+                  <span className="boundary-load">
+                    {t('benchmark.detail.slo.firstBreachLoad')}{' '}
+                    <Button
+                      type="link"
+                      style={{ padding: 0, height: 'auto' }}
+                      onClick={() => onSelect(boundary.point!)}
+                    >
+                      {fmtLoad(boundary.point.load)}
+                    </Button>{' '}
+                    {loadUnit}
+                  </span>
+                </Flex>
+                {failed.slice(0, 2).map((m) => (
+                  <Flex
+                    gap={8}
+                    align="baseline"
+                    className="failure-line"
+                    key={m.field}
+                  >
+                    <span>{m.label}</span>
+                    <span className="cost">{failureValue(m)}</span>
+                  </Flex>
+                ))}
+                {failed.length > 2 && (
+                  <Tooltip
+                    title={failed.slice(2).map(failureText).join('; ')}
+                    trigger={['hover', 'focus']}
+                  >
+                    <span tabIndex={0}>
+                      {t('benchmark.detail.slo.moreFailures', {
+                        count: failed.length - 2
+                      })}
+                    </span>
+                  </Tooltip>
+                )}
+                {boundary.successFailed && (
+                  <span className="cost">
+                    {successComparison
+                      ? t('benchmark.detail.slo.successBelow', {
+                          actual: successComparison.actual,
+                          threshold: successComparison.threshold
+                        })
+                      : t('benchmark.detail.slo.measurementUnavailable')}
+                  </span>
+                )}
+              </>
+            ) : (
+              <span>
+                {t(
+                  points.every((p) => p.sloPass === true)
+                    ? 'benchmark.detail.slo.allMeasuredPassed'
+                    : 'benchmark.detail.slo.noHigherBreach'
+                )}
+              </span>
+            )}
+          </Flex>
         )}
-      </div>
-    </div>
+      </Flex>
+    </Flex>
   );
 };
 

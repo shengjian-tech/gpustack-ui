@@ -1,4 +1,7 @@
 export default {
+  'menu.resources.workerDetail': 'Worker details',
+  'menu.resources.gpuDetail': 'GPU details',
+  'menu.models.deploymentDetail': 'Сведения о модели',
   'menu.dashboard': 'Панель управления',
   'menu.playground': 'Песочница',
   'menu.playground.rerank': 'Переранжирование',
@@ -6,6 +9,7 @@ export default {
   'menu.playground.chat': 'Чат',
   'menu.playground.speech': 'Аудио',
   'menu.playground.text2images': 'Генерация изображений',
+  'menu.playground.decision': 'Принятие решений',
   'menu.playground.video': 'Видео',
   'menu.compare': 'Сравнение',
   'menu.models': 'Сервисы моделей',

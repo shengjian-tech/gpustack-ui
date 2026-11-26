@@ -8,6 +8,7 @@ export interface ListItem {
   huggingface_repo_id: string;
   huggingface_file_name: string;
   backend_version?: string;
+  run_command?: string | null;
   huggingface_filename: string;
   ollama_library_model_name: string;
   model_scope_file_path: string;
@@ -107,9 +108,8 @@ export interface ListItem {
 // One role's overrides. Every deployment field left undefined inherits the
 // Model-level field of the same name, which is what lets a homogeneous 1P1D
 // be "flip a switch and type two numbers" rather than three full forms. The
-// override surface is the *whole* of `backend_parameters` and `env` on
-// purpose: measured on Ascend 910B2, prefill and decode differ in nearly every
-// performance-related parameter.
+// Parameters use whole-list overrides. Roles can select key-by-key inheritance
+// for environment variables through env_mode.
 export interface RoleSpec {
   name: string;
   replicas: number;
@@ -119,6 +119,7 @@ export interface RoleSpec {
   run_command?: string | null;
   backend_parameters?: string[] | null;
   env?: Record<string, any> | null;
+  env_mode?: 'merge' | 'replace' | null;
   gpu_selector?: {
     gpu_ids?: string[];
     gpus_per_replica?: number;
@@ -189,6 +190,7 @@ export interface RoleStatus {
 export interface ModelRestartResult {
   spec_digest: string;
   restarted: boolean;
+  // Empty while an accepted managed restart waits for old workloads to stop.
   deleted_instances?: string[];
   message?: string | null;
 }
@@ -574,6 +576,8 @@ interface ComputedResourceClaim {
 }
 
 export interface DistributedServerItem {
+  worker_ip?: string | null;
+  gpu_indexes?: number[] | null;
   pid: number;
   port: number;
   // Numeric on the wire (ModelInstanceSubordinateWorker.worker_id), so it
@@ -582,7 +586,44 @@ export interface DistributedServerItem {
   computed_resource_claim: ComputedResourceClaim;
 }
 
+export interface DPRankPlacement {
+  dp_rank: number;
+  node_rank: number;
+  gpu_indexes: number[];
+  api_port?: number | null;
+  ready?: boolean | null;
+}
+
+export interface ModelInstanceDashboardTarget {
+  restart_count: number;
+  worker_id: number;
+  dp_rank?: number;
+  component?: 'sglang_engine' | 'sglang_smg' | 'vllm_hybrid';
+  attempt?: number;
+}
+
+export interface ModelInstanceComponent {
+  kind: 'sglang_engine' | 'sglang_smg' | 'vllm_hybrid';
+  api_port?: number | null;
+  metrics_port?: number | null;
+  ready?: boolean | null;
+  dp_size?: number | null;
+  attempt: number;
+  stop_requested: boolean;
+  last_restart_time?: string | null;
+}
+
+export interface ModelInstanceWorkload {
+  name: string;
+  worker_id: number;
+  state: 'pending' | 'running' | 'stopped' | 'failed' | 'unknown';
+  dp_rank_placements: DPRankPlacement[];
+  component?: ModelInstanceComponent | null;
+}
+
 export interface DistributedServers {
+  // null/absent is legacy; [] is managed and awaiting registration.
+  workloads?: ModelInstanceWorkload[] | null;
   subordinate_workers: DistributedServerItem[];
 }
 // What the attached cache service did for one deployment's instances over
@@ -604,6 +645,8 @@ export interface ModelCacheMetrics {
 }
 
 export interface ModelInstanceListItem {
+  // Instance runtime generation, shared by all its workloads.
+  restart_count?: number | null;
   // --- PD ---
   // Which role of the parent Model this instance serves; absent for a plain
   // single-role deployment.
@@ -720,6 +763,7 @@ export interface CatalogItem {
   name: string;
   id: number;
   description: string;
+  experimental?: boolean | null;
   deployment_notes?: string;
   home: string;
   icon: string;
@@ -923,6 +967,8 @@ export interface BackendOption {
   title?: string;
   default_backend_param: string[];
   default_version: string;
+  default_command_version?: string | null;
+  default_run_command?: string | null;
   isBuiltIn: boolean;
   backend_source: string;
   default_env?: Record<string, any>;
@@ -938,6 +984,7 @@ export interface BackendOption {
     value: string;
     title?: string;
     env?: Record<string, any>;
+    run_command?: string | null;
     is_deprecated: boolean;
   }[];
 }
@@ -968,6 +1015,8 @@ export interface BackendItem {
   backend_name: string;
   from_config: boolean;
   default_version: string;
+  default_command_version?: string | null;
+  default_run_command?: string | null;
   default_backend_param: string[];
   is_built_in: boolean;
   backend_source: string;
@@ -979,6 +1028,7 @@ export interface BackendItem {
   versions: {
     version: string;
     env?: Record<string, any>;
+    run_command?: string | null;
     is_deprecated: boolean;
   }[];
 }
@@ -995,6 +1045,46 @@ export interface DraftModelItem {
   algorithm: string;
 }
 
+export interface ModelInstanceLogSource {
+  id: string;
+  worker_id: number;
+  restart_count: number;
+  previous: boolean;
+  kind: 'preparation' | 'workload' | 'rank' | 'public';
+  label: string;
+  component_kind: 'sglang_engine' | 'sglang_smg' | 'vllm_hybrid' | null;
+  workload_name: string | null;
+  container_name: string | null;
+  dp_rank: number | null;
+  node_rank: number | null;
+  main: boolean | null;
+  attribution:
+    | 'all'
+    | 'supervisor_rank'
+    | 'multi_port_external_api_rank'
+    | 'unattributed';
+  available: boolean;
+  active_workload_name: string | null;
+  active_attempt: number | null;
+}
+
+// Source IDs already bind the run and view; legacy selectors cannot accompany one.
+export interface ModelInstanceLogSourceQuery {
+  worker_id: number;
+  source: string;
+  previous?: never;
+  container_name?: never;
+}
+
+export type ModelInstanceLogQuery =
+  | ModelInstanceLogSourceQuery
+  | {
+      worker_id: number;
+      source?: never;
+      previous: boolean;
+      container_name?: string;
+    };
+
 export interface InstanceRestartCount {
   main_worker_id: number;
   workers: {
@@ -1002,8 +1092,10 @@ export interface InstanceRestartCount {
     name: string;
     restarts: {
       previous: boolean;
-      started_at: string;
+      started_at: string | null;
       containers: string[];
+      // Empty can also accompany legacy Worker responses.
+      sources?: ModelInstanceLogSource[];
     }[];
     error?: string | null;
   }[];

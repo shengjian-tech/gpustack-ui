@@ -49,6 +49,11 @@ import {
 } from '../config';
 import { useFormContext } from '../config/form-context';
 import { FormData } from '../config/types';
+import {
+  MIN_REQUEST_RATE,
+  isValidLoadValue,
+  optionalLoadValueRule
+} from './load-validation';
 import { optionalPositiveIntegerRule } from './sharegpt-token-validation';
 
 const useStyles = createStyles(({ token, css }) => ({
@@ -208,6 +213,23 @@ const RandomSettingsForm: React.FC<{
   const isCustom = profile === 'Custom';
   const presetLocked = !isCustom;
   const isFixedRate = loadType === LoadTypeValueMap.FixedRate;
+  const loadValueMessage = intl.formatMessage(
+    {
+      id: isFixedRate
+        ? 'benchmark.form.load.minimumRate'
+        : 'benchmark.form.load.positiveConcurrency'
+    },
+    { min: MIN_REQUEST_RATE }
+  );
+  const searchBoundRule = optionalLoadValueRule(
+    false,
+    intl.formatMessage({ id: 'benchmark.form.sharegpt.positiveInteger' })
+  );
+  const loadInputProps = {
+    min: isFixedRate ? MIN_REQUEST_RATE : 1,
+    step: 1,
+    precision: isFixedRate ? undefined : 0
+  };
   // Named presets are ALWAYS auto-tune (the ramp is the whole point); only Custom
   // can switch to manual stages. Derive from that so the section renders correctly
   // even if the auto_tune field value lags/is missing.
@@ -362,6 +384,15 @@ const RandomSettingsForm: React.FC<{
   // list / Image Credentials. `stagesValidated` highlights empty required
   // fields after the first failed submit.
   const stages = Form.useWatch('stages', form);
+  // Single-run records predate the stages editor and still have distinct runner
+  // semantics: their load and caps live on the benchmark itself. Keep that shape
+  // visible on clone/edit instead of forcing it into an empty stages list.
+  const isSingleRun =
+    !!currentData &&
+    currentData.auto_tune !== true &&
+    !currentData.stages?.length &&
+    !effectiveAutoTune &&
+    !stages?.length;
   const [stagesValidated, setStagesValidated] = useState(false);
   const revalidateStages = () => {
     if (stagesValidated) form.validateFields(['stages']).catch(() => {});
@@ -407,13 +438,39 @@ const RandomSettingsForm: React.FC<{
   const handleStagesModeChange = (mode: 'auto' | 'manual') =>
     resetStageConfig(mode === 'auto');
 
-  const handleLoadTypeChange = () => resetStageConfig(effectiveAutoTune);
+  const handleLoadTypeChange = () => {
+    if (!isSingleRun) resetStageConfig(effectiveAutoTune);
+  };
 
   // SLO targets: same controlled MetadataList pattern as the bucket / stage
   // lists. `slo_targets` is form-only — every mutation writes through to the 9
   // flat `slo_*_ms` fields the API actually takes (unused ones nulled), and the
   // page strips `slo_targets` before the request.
   const sloTargets: SloTarget[] = Form.useWatch('slo_targets', form) || [];
+  const hasConfiguredSlo = sloTargets.some(
+    (target) =>
+      target.metric &&
+      target.agg &&
+      typeof target.value === 'number' &&
+      Number.isFinite(target.value) &&
+      target.value > 0
+  );
+  const loadHelp = [
+    intl.formatMessage({
+      id: isFixedRate
+        ? 'benchmark.form.autoTune.rate.tip'
+        : 'benchmark.form.autoTune.concurrency.tip'
+    }),
+    ...(effectiveAutoTune
+      ? [
+          intl.formatMessage({
+            id: hasConfiguredSlo
+              ? 'benchmark.form.autoTune.goal.slo'
+              : 'benchmark.form.autoTune.goal.throughput'
+          })
+        ]
+      : [])
+  ].join(' ');
   const [sloValidated, setSloValidated] = useState(false);
   const revalidateSlo = () => {
     if (sloValidated) form.validateFields(['slo_targets']).catch(() => {});
@@ -1204,16 +1261,16 @@ const RandomSettingsForm: React.FC<{
       <div className={styles.sectionCard}>
         <div className="section-title" style={{ marginBottom: 16 }}>
           <span className="title-label">
-            {intl.formatMessage({ id: 'benchmark.form.stages' })}
-            <Tooltip
-              title={intl.formatMessage({
-                id: isFixedRate
-                  ? 'benchmark.form.autoTune.rate.tip'
-                  : 'benchmark.form.autoTune.concurrency.tip'
-              })}
-            >
-              <QuestionCircleOutlined className="title-help" />
-            </Tooltip>
+            {intl.formatMessage({
+              id: isSingleRun
+                ? 'benchmark.form.load.single'
+                : 'benchmark.form.stages'
+            })}
+            {!isSingleRun && (
+              <Tooltip title={loadHelp}>
+                <QuestionCircleOutlined className="title-help" />
+              </Tooltip>
+            )}
           </span>
           {/* Named presets are auto-tune by definition and can't switch to manual,
               so show a locked "Auto-tune" pill instead of a disabled Segmented.
@@ -1252,10 +1309,14 @@ const RandomSettingsForm: React.FC<{
             <Flex gap={12}>
               <Form.Item<FormData>
                 name="lower_bound"
+                dependencies={['load_type']}
+                rules={[searchBoundRule]}
                 style={{ flex: 1, marginBottom: 0 }}
               >
                 <CInputNumber
                   min={1}
+                  step={1}
+                  precision={0}
                   disabled={disabled}
                   style={{ width: '100%' }}
                   label={intl.formatMessage({
@@ -1267,10 +1328,32 @@ const RandomSettingsForm: React.FC<{
               </Form.Item>
               <Form.Item<FormData>
                 name="upper_bound"
+                dependencies={['load_type', 'lower_bound']}
+                rules={[
+                  searchBoundRule,
+                  {
+                    validator: async (_, value) => {
+                      const lower = form.getFieldValue('lower_bound');
+                      if (
+                        isValidLoadValue(lower, false) &&
+                        isValidLoadValue(value, false) &&
+                        lower >= value
+                      ) {
+                        throw new Error(
+                          intl.formatMessage({
+                            id: 'benchmark.form.load.rangeError'
+                          })
+                        );
+                      }
+                    }
+                  }
+                ]}
                 style={{ flex: 1, marginBottom: 0 }}
               >
                 <CInputNumber
                   min={1}
+                  step={1}
+                  precision={0}
                   disabled={disabled}
                   style={{ width: '100%' }}
                   label={intl.formatMessage({
@@ -1310,6 +1393,52 @@ const RandomSettingsForm: React.FC<{
               </Form.Item>
             </Flex>
           </Flex>
+        ) : isSingleRun ? (
+          <Flex gap={12}>
+            <Form.Item<FormData>
+              name="request_rate"
+              dependencies={['load_type']}
+              rules={[
+                { required: true, message: loadValueMessage },
+                optionalLoadValueRule(isFixedRate, loadValueMessage)
+              ]}
+              style={{ flex: 1, marginBottom: 0 }}
+            >
+              <CInputNumber
+                {...loadInputProps}
+                required
+                disabled={disabled}
+                label={rateLabel}
+                style={{ width: '100%' }}
+              />
+            </Form.Item>
+            <Form.Item<FormData>
+              name="total_requests"
+              rules={[shareGPTTokenRule]}
+              style={{ flex: 1, marginBottom: 0 }}
+            >
+              <CInputNumber
+                min={1}
+                precision={0}
+                disabled={disabled}
+                label={intl.formatMessage({
+                  id: 'benchmark.form.totalRequests'
+                })}
+                style={{ width: '100%' }}
+              />
+            </Form.Item>
+            <Form.Item<FormData>
+              name="max_seconds"
+              style={{ flex: 1, marginBottom: 0 }}
+            >
+              <CInputNumber
+                min={1}
+                disabled={disabled}
+                label={intl.formatMessage({ id: 'benchmark.form.maxSeconds' })}
+                style={{ width: '100%' }}
+              />
+            </Form.Item>
+          </Flex>
         ) : (
           /* Manual: one row per load level + its per-stage Requests / Max Seconds.
              Same list UX as Add Cluster's Image Credentials (MetadataList with a
@@ -1333,6 +1462,12 @@ const RandomSettingsForm: React.FC<{
                       throw new Error(
                         getRuleMessage('input', 'benchmark.form.rate')
                       );
+                    }
+                    if (
+                      value.some((s) => !isValidLoadValue(s?.rate, isFixedRate))
+                    ) {
+                      setStagesValidated(true);
+                      throw new Error(loadValueMessage);
                     }
                     if (
                       value.some(
@@ -1372,14 +1507,15 @@ const RandomSettingsForm: React.FC<{
                       <div style={{ flex: 1.7, minWidth: 0 }}>
                         <CInputNumber
                           required
-                          min={1}
+                          {...loadInputProps}
                           disabled={disabled}
                           value={item.rate}
                           onChange={(v) =>
                             handleStageChange(index, { rate: v })
                           }
                           checkStatus={
-                            stagesValidated && item.rate == null
+                            stagesValidated &&
+                            !isValidLoadValue(item.rate, isFixedRate)
                               ? 'error'
                               : 'success'
                           }

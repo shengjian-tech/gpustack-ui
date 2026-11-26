@@ -1,4 +1,27 @@
 export default {
+  'models.instance.workloads.state.pending': 'Pending',
+  'models.instance.workloads.state.running': 'Running',
+  'models.instance.workloads.state.stopped': 'Stopped',
+  'models.instance.workloads.state.failed': 'Failed',
+  'models.instance.workloads.state.unknown': 'Unknown',
+  'models.instance.workloads.localDPSize': 'Local DP count: {count}',
+  'models.instance.workloads.logicalDPSize': 'Logical DP count: {count}',
+  'models.instance.workloads.apiReady': 'API ready',
+  'models.instance.workloads.apiNotReady': 'API not ready',
+  'models.instance.workloads.apiUnknown': 'API readiness unknown',
+  'models.instance.workloads': 'Workloads / ranks',
+  'models.instance.workloads.pending': 'Waiting for workload registration',
+  'models.instance.monitor.rank': 'Monitor DP {rank}',
+  'models.instance.monitor.engine': 'Monitor shared Engine',
+  'models.instance.monitor.smg': 'Monitor SMG (attempt {attempt})',
+  'models.instance.monitor.logicalDP': 'Monitor logical DP',
+  'models.instance.monitor.logicalRank': 'Logical DP {rank} · shared Engine',
+  'models.instance.monitor.logicalHint':
+    'Logical DP filters the shared Engine. Metrics without native dp_rank may show No data.',
+  'models.instance.monitor.target': 'Monitor R{run} on Worker {worker}',
+  'models.form.external.conflict':
+    'Choose only one data-parallel load balancing mode.',
+
   'models.scaling.paused': 'Paused',
   'models.scaling.waiting': 'Waiting for scheduled scaling',
   'models.scaling.resume': 'Resume Schedule',
@@ -298,6 +321,7 @@ export default {
   'models.table.nouserFound': 'No users found',
   'models.form.performance': 'Performance',
   'models.form.gpus.notfound': 'No GPUs found',
+  'models.form.gpus.loadFailed': 'Failed to load the GPU inventory.',
   'models.form.extendedkvcache': 'Enable Extended KV Cache',
   'models.form.chunkSize': 'Size of Cache Chunks',
   'models.form.maxCPUSize': 'Maximum CPU Cache Size (GiB)',
@@ -436,6 +460,8 @@ export default {
     'You can enter a local path (e.g., /path/to/model) or select a model from Hugging Face or ModelScope (e.g., Tengyunw/qwen3_8b_eagle3). The system will automatically match based on the primary model source.',
   'models.form.quantization': 'Quantization',
   'models.form.backend.custom': 'User-defined',
+  'models.form.rules.nameWithRoute':
+    'With Model Route enabled, the name must start with a letter. Up to 63 characters; letters, numbers, dots (.), underscores (_), and hyphens (-) only; must end with a letter or number.',
   'models.form.rules.name':
     'Up to 63 characters; letters, numbers, dots (.), underscores (_), and hyphens (-) only; must start and end with an alphanumeric character.',
   'models.catalog.button.explore': 'Explore More Models',
@@ -443,7 +469,8 @@ export default {
   'models.form.gpuPerReplica.tips': 'Enter a custom number',
   'models.form.generic_proxy': 'Enable Generic Proxy',
   'models.form.enableModelRoute': 'Enable Model Route',
-  'models.form.enableModelRoute.tips': 'Enable Model Route',
+  'models.form.enableModelRoute.tips':
+    'Creates a route with the same name as this deployment. The deployment name must start with a letter.',
   'models.form.generic_proxy.tips':
     'After enabling the generic proxy, you can access URI paths that do not follow the OpenAI API standard.',
   'models.form.generic_proxy.button': 'Generic Proxy',
@@ -548,6 +575,7 @@ export default {
   'models.form.roles.router': 'Router',
   'models.form.roles.override': 'Custom',
   'models.form.roles.inherited': 'Inherited',
+  'models.form.roles.backend.inherit': 'Inherit deployment',
   'models.form.roles.group.backend': 'Engine and image',
   'models.form.roles.group.parameters': 'Parameters and environment',
   'models.form.roles.group.scheduling': 'Resources and scheduling',
@@ -559,6 +587,65 @@ export default {
   'models.form.roles.group.settings': 'Group settings',
   'models.form.roles.group.settings.tips': 'Apply to every role',
   'models.form.roles.replicas': 'Replicas',
+  'models.form.roles.router.command.auto.placeholder':
+    'Leave empty to use the selected backend or PD recipe command',
+  'models.form.roles.router.command.custom.placeholder':
+    'Enter a full Router command, or reuse the backend definition',
+  'models.form.roles.router.command.managed.tips':
+    'Leave empty to use the indicated command source. A full command overrides the backend entrypoint.',
+  'models.form.roles.router.command.custom.tips':
+    'Enter a full command or reuse the selected backend’s command.',
+  'models.form.roles.router.command.manual.tips':
+    'Enter a full Router command unless the backend or PD recipe provides one.',
+  'models.form.roles.router.command.source.role':
+    'Command source: this Router’s command',
+  'models.form.roles.router.command.source.backend_version':
+    'Command source: {backend} · {version} version command',
+  'models.form.roles.router.command.source.backend_default':
+    'Command source: {backend} default command',
+  'models.form.roles.router.command.source.recipe':
+    'Command source: PD recipe; the parent inference command is not inherited',
+  'models.form.roles.router.command.source.missing':
+    'No Router command available. Enter one or select a backend with a command.',
+  'models.form.roles.router.command.priority':
+    'Command priority: role → backend version → backend default → PD recipe. Inheriting deployment settings never inherits the parent inference command.',
+  'models.form.roles.router.command.help': 'Template reference and examples',
+  'models.form.roles.router.command.title': 'Router command templates',
+  'models.form.roles.router.command.examples': 'Command examples',
+  'models.form.roles.router.command.variables': 'Variable reference',
+  'models.form.roles.router.command.copy': 'Copy example',
+  'models.form.roles.router.command.example.current':
+    'Command for the selected PD mode',
+  'models.form.roles.router.command.example.generic':
+    'Repeated endpoint arguments',
+  'models.form.roles.router.command.example.join':
+    'Comma-separated endpoint lists',
+  'models.form.roles.router.command.example.note':
+    'Copy the full example into Execution Command. P/D addresses are filled after the engines are ready.',
+  'models.form.roles.router.command.example.generic.note':
+    'This illustrates a custom CLI. Replace your-router and the flags with those required by your image.',
+  'models.form.roles.router.command.vars.workerIp':
+    'The IP address of the Worker running this Router.',
+  'models.form.roles.router.command.vars.port':
+    'The serving port allocated to this Router. Bind the service to this port.',
+  'models.form.roles.router.command.vars.ports':
+    'A named Router port. Prometheus is available only when allocated by the selected PD mode.',
+  'models.form.roles.router.command.vars.peers':
+    'Ready endpoints in this group, including multiple instances. Traverse the list with for; do not add output braces around the list name inside the for statement.',
+  'models.form.roles.router.command.vars.peerUrl':
+    'The HTTP URL of the endpoint in the current loop. Use d.url in a loop over decode.',
+  'models.form.roles.router.command.vars.peerAddress':
+    'The IP address and serving port of the endpoint in the current loop.',
+  'models.form.roles.router.command.vars.peerPorts':
+    'A named endpoint port. Bootstrap is available only when allocated by the selected PD mode.',
+  'models.form.roles.router.command.vars.urls':
+    'URL string lists. Apply join, then enclose the whole expression in output braces. The raw list cannot be output directly.',
+  'models.form.roles.router.command.vars.modelName':
+    "The deployment's served model name.",
+  'models.form.roles.router.command.syntax':
+    'Supports variables, single-level for loops and join. Unknown names are rejected; missing runtime values stop startup.',
+  'models.form.roles.router.command.membership':
+    'Commands referencing P/D endpoints are rendered again and the Router restarts when members change. Static addresses require manual updates.',
   'models.form.roles.router.routeArgs': 'Route arguments',
   'models.form.roles.router.routeArgs.tips':
     'The command line the router process starts with. Locked rows are rendered by GPUStack from where the group landed and cannot be edited.',
@@ -623,7 +710,7 @@ export default {
   'models.pd.degraded.engineVersion':
     'The pinned engine version is below the range the selected PD recipe declares support for. This is allowed — a self-built image may carry a private version number — but the behaviour the recipe assumes may be missing: on SGLang below 0.5.7, for example, a scaled-down member cannot be deregistered and keeps taking traffic.',
   'models.pd.degraded.pairingUnverified':
-    'One role declares a pairing factor and the other leaves it to the engine default, so GPUStack could not verify that the two agree — typically --max-model-len, --block-size, --kv-cache-layout, or one side set to auto against a named dtype. It does not mean the pair is wrong, only that nothing checked it. Write the factor on both roles to have it verified.',
+    'GPUStack could not confirm that certain Prefill and Decode settings meet the pairing requirements. This commonly occurs when one role explicitly sets a pairing parameter and the other uses the engine default (for a parameter such as --max-model-len, --block-size, or --kv-cache-layout) or lets the engine choose the value automatically (for example, --dtype=auto on one role and --dtype=float16 on the other).\n\nDeployment can proceed. In these cases, explicitly set a concrete value for the parameter on both roles so GPUStack can validate the configuration.',
   'models.pd.degraded.pairingTP':
     'The effective tensor parallelism — recomputed from the cards the members actually got — breaks the direction this PD recipe declares: NIXL needs decode at least as wide as prefill, Ascend Mooncake needs prefill at least as wide as decode. Admission could not catch this, because a role that pins no cards and writes no --tensor-parallel-size has no number to check until it is placed. Set --tensor-parallel-size on both roles, or give them GPU counts the recipe allows.',
   'models.pd.admission.infeasible':
@@ -631,10 +718,10 @@ export default {
   'models.pd.ratio.waiting':
     'Ratio {configured} (currently {current}, waiting for {role})',
   'models.instance.draining.tips':
-    'Scaled down. It no longer takes new requests and keeps running until the decodes still fetching its KV cache are done, then it is deleted.',
+    'Stopping this instance. It is retained until all workloads have stopped.',
   'models.pd.group.restarting.brief': 'Restarting…',
   'models.pd.group.restarting.progress':
-    'Restarting the group: its members were stopped on purpose and are being rebuilt, {ready}/{total} ready so far. The replica counts read low for that reason, not because the group failed.',
+    'Waiting for all old workloads to stop, then rebuilding the group: {ready}/{total} ready.',
   'models.pd.group.restart.confirm':
     'This change needs the whole PD group restarted: all {total} instances are stopped first and rebuilt with the new configuration, and the model is unavailable in between.',
   'models.pd.instance.stale':
@@ -666,6 +753,9 @@ export default {
     "The arguments this role's engine starts with. Locked ones are injected by GPUStack from the PD mode; yours are appended after them.",
   'models.form.roles.managed.env.tips':
     "Environment variables set on this role's container. Locked ones are injected by GPUStack, mostly control-plane addresses and the NIC to use.",
+  'models.form.roles.env.mode': 'Role environment mode',
+  'models.form.roles.env.merge': 'Inherit and override',
+  'models.form.roles.env.replace': 'Use only role variables',
   'models.form.roles.managed.mounts.tips':
     'Host paths bind-mounted into the container. Only GPUStack can add one: these are host files the transport has to read that the accelerator runtime does not bring in by itself.',
   'models.form.roles.resources': 'Resources',

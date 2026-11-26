@@ -1,4 +1,8 @@
 export default {
+  'playground.image.compare.invalidParameters':
+    'Şu parametreleri kontrol edin: {fields}.',
+  'playground.image.compare.applyFailed':
+    'Parametreler şu modellere uygulanamadı: {models}.',
   'playground.system.tips': 'Sistem talimatlarını buraya yazın',
   'playground.title': 'Deneme Alanı',
   'playground.system': 'Sistem',
@@ -179,7 +183,46 @@ export default {
     'Yalnızca Konuşmacı Gömme Kullan (ICL yok)',
   'playground.params.streamMode': 'Akışı Etkinleştir',
   'playground.speech.rules.refAudio':
-    'Referans ses metni veya konuşmacı gömmesinden biri mutlaka ayarlanmalıdır.'
+    'Referans ses metni veya konuşmacı gömmesinden biri mutlaka ayarlanmalıdır.',
+  'playground.decision.state': 'Durum',
+  'playground.decision.state.tooltip':
+    'Karar verilen durumu açıklayan düz metin veya JSON nesnesi/dizisi (ör. sohbet mesajları).',
+  'playground.decision.state.invalidJson': 'Geçersiz JSON: {message}',
+  'playground.decision.state.required': 'Durum gereklidir.',
+  'playground.decision.run.noModel': 'Çalıştırmak için bir model seçin.',
+  'playground.decision.run': 'Kararı çalıştır',
+  'playground.decision.run.scope':
+    'Geçerli durum ve tüm sorularla karar verin.',
+  'playground.decision.answers.expand': 'Yanıtları genişlet',
+  'playground.decision.answers.collapse': 'Yanıtları daralt',
+  'playground.decision.answers.resize': 'Yanıt panelinin yüksekliğini ayarla',
+  'playground.decision.answers.resize.tooltip':
+    'Yüksekliği ayarlamak için sürükleyin veya ok tuşlarını kullanın.',
+  'playground.decision.questions': 'Sorular',
+  'playground.decision.questions.type.choice': 'Seçim',
+  'playground.decision.questions.type.score': 'Puan',
+  'playground.decision.questions.type.noul': 'Evet/Hayır',
+  'playground.decision.questions.format': 'Biçimlendir',
+  'playground.decision.questions.invalidJson': 'Geçersiz JSON: {message}',
+  'playground.decision.questions.notObject':
+    'Sorular bir JSON nesnesi olmalıdır.',
+  'playground.decision.answers': 'Yanıtlar',
+  'playground.decision.answers.placeholder':
+    'Sonuçları görmek için kararı çalıştırın.',
+  'playground.decision.answers.empty': 'Yanıt hiçbir karar içermiyordu.',
+  'playground.decision.answer.choice': 'Seçim',
+  'playground.decision.answer.score': 'Puan',
+  'playground.decision.answer.confidence': 'Güven',
+  'playground.decision.images.upload': 'Görsel',
+  'playground.decision.images.copyPlaceholder': 'Yer tutucuyu kopyala',
+  'playground.decision.images.notReferenced': 'Kullanılmıyor',
+  'playground.decision.assets': 'Varlıklar',
+  'playground.decision.assets.tooltip':
+    'Assets haritası olarak gönderilen görseller. State veya questions (talimatlar, kriterler) içindeki herhangi bir dizede yer tutucu (örn. img-1) ile referans verin.',
+  'playground.decision.assets.empty':
+    'Varlık yok. Bir görsel yükleyip img-N olarak referans verebilirsiniz.',
+  'playground.decision.assets.deletedStillReferenced':
+    "Assets'ten kaldırıldı, ancak Questions hâlâ {placeholders} referansını içeriyor. Soruları gerektiği gibi ayarlayın."
 };
 
 // ========== To-Do: Translate Keys (Remove After Translation) ==========

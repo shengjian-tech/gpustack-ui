@@ -1,4 +1,26 @@
 export default {
+  'models.instance.workloads.state.pending': '等待中',
+  'models.instance.workloads.state.running': '运行中',
+  'models.instance.workloads.state.stopped': '已停止',
+  'models.instance.workloads.state.failed': '失败',
+  'models.instance.workloads.state.unknown': '未知',
+  'models.instance.workloads.localDPSize': '本地 DP 数：{count}',
+  'models.instance.workloads.logicalDPSize': '逻辑 DP 数：{count}',
+  'models.instance.workloads.apiReady': 'API 就绪',
+  'models.instance.workloads.apiNotReady': 'API 未就绪',
+  'models.instance.workloads.apiUnknown': 'API 就绪状态未知',
+  'models.instance.workloads': 'Workload / rank',
+  'models.instance.workloads.pending': '等待 Workload 登记',
+  'models.instance.monitor.rank': '监控 DP {rank}',
+  'models.instance.monitor.engine': '监控共享 Engine',
+  'models.instance.monitor.smg': '监控 SMG（attempt {attempt}）',
+  'models.instance.monitor.logicalDP': '监控逻辑 DP',
+  'models.instance.monitor.logicalRank': '逻辑 DP {rank} · 共享 Engine',
+  'models.instance.monitor.logicalHint':
+    '逻辑 DP 筛选共享 Engine；缺少原生 dp_rank 的指标可能显示 No data。',
+  'models.instance.monitor.target': '监控 Worker {worker} 上的 R{run}',
+  'models.form.external.conflict': '只能启用一种数据并行负载均衡模式。',
+
   'models.scaling.paused': '已暂停',
   'models.scaling.waiting': '等待定时伸缩',
   'models.scaling.resume': '恢复调度',
@@ -281,6 +303,7 @@ export default {
   'models.table.nouserFound': '未找到用户',
   'models.form.performance': '性能',
   'models.form.gpus.notfound': '未找到 GPU',
+  'models.form.gpus.loadFailed': 'GPU 清单加载失败。',
   'models.form.extendedkvcache': '启用扩展 KV 缓存',
   'models.form.chunkSize': '缓存分块大小',
   'models.form.maxCPUSize': 'CPU 缓存最大占用 (GiB)',
@@ -414,6 +437,8 @@ export default {
     '可填写本地路径（如 /path/to/model），或从 Hugging Face、ModelScope 选择模型（如 Tengyunw/qwen3_8b_eagle3）。系统将根据主模型来源自动匹配。',
   'models.form.quantization': '量化',
   'models.form.backend.custom': '用户定义',
+  'models.form.rules.nameWithRoute':
+    '启用模型路由时，名称必须以字母开头。长度不超过 63 个字符，只能包含字母、数字、点（.）、下划线（_）和连字符（-），且必须以字母或数字结尾。',
   'models.form.rules.name':
     '长度不超过 63 个字符，只能包含字母、数字、点（.）、下划线（_）和连字符（-），且必须以字母或数字开头和结尾。',
   'models.catalog.button.explore': '浏览更多模型',
@@ -421,7 +446,8 @@ export default {
   'models.form.gpuPerReplica.tips': '输入自定义数值',
   'models.form.generic_proxy': '启用通用代理',
   'models.form.enableModelRoute': '启用模型路由',
-  'models.form.enableModelRoute.tips': '启用模型路由',
+  'models.form.enableModelRoute.tips':
+    '创建与部署同名的模型路由。部署名称必须以字母开头。',
   'models.form.generic_proxy.tips':
     '启用通用代理后可支持访问非 OpenAI-API 标准的 URI 路径。',
   'models.form.generic_proxy.button': '通用代理',
@@ -520,6 +546,7 @@ export default {
   'models.form.roles.router': 'Router',
   'models.form.roles.override': '自定义',
   'models.form.roles.inherited': '继承',
+  'models.form.roles.backend.inherit': '继承上层',
   'models.form.roles.group.backend': '引擎与镜像',
   'models.form.roles.group.parameters': '引擎参数与环境变量',
   'models.form.roles.group.scheduling': '资源与调度',
@@ -530,6 +557,62 @@ export default {
   'models.form.roles.group.settings': '组级设置',
   'models.form.roles.group.settings.tips': '对所有角色生效',
   'models.form.roles.replicas': '副本数',
+  'models.form.roles.router.command.auto.placeholder':
+    '留空使用所选后端或 PD 方案的命令',
+  'models.form.roles.router.command.custom.placeholder':
+    '输入完整 Router 命令，或留空复用后端定义',
+  'models.form.roles.router.command.managed.tips':
+    '留空按命令来源启动；填写完整命令会覆盖后端的 entrypoint。',
+  'models.form.roles.router.command.custom.tips':
+    '请填写完整命令，或复用所选后端定义中的命令。',
+  'models.form.roles.router.command.manual.tips':
+    '所选后端或 PD 方案需提供命令，否则请填写完整 Router 命令。',
+  'models.form.roles.router.command.source.role':
+    '命令来源：当前 Router 填写的命令',
+  'models.form.roles.router.command.source.backend_version':
+    '命令来源：后端 {backend} · {version} 的版本命令',
+  'models.form.roles.router.command.source.backend_default':
+    '命令来源：后端 {backend} 的默认命令',
+  'models.form.roles.router.command.source.recipe':
+    '命令来源：PD 方案生成，不继承父级推理命令',
+  'models.form.roles.router.command.source.missing':
+    '尚无 Router 命令，请填写命令或选择已定义命令的后端',
+  'models.form.roles.router.command.priority':
+    '命令优先级：当前角色 → 后端版本 → 后端默认 → PD 方案。继承上层配置时，不继承父级推理命令。',
+  'models.form.roles.router.command.help': '模板说明与示例',
+  'models.form.roles.router.command.title': 'Router 命令模板',
+  'models.form.roles.router.command.examples': '命令示例',
+  'models.form.roles.router.command.variables': '变量说明',
+  'models.form.roles.router.command.copy': '复制示例',
+  'models.form.roles.router.command.example.current': '当前 PD 方案的启动命令',
+  'models.form.roles.router.command.example.generic': '逐个传入端点',
+  'models.form.roles.router.command.example.join': '逗号分隔的端点列表',
+  'models.form.roles.router.command.example.note':
+    '将完整示例复制到「执行命令」。P/D 地址会在引擎就绪后自动填入。',
+  'models.form.roles.router.command.example.generic.note':
+    '这是自定义 CLI 的写法示意，请将 your-router 和 flags 替换为镜像内实际程序及参数。',
+  'models.form.roles.router.command.vars.workerIp':
+    '当前 Router 所在 Worker 的 IP 地址。',
+  'models.form.roles.router.command.vars.port':
+    '分配给当前 Router 的服务端口，服务应监听此端口。',
+  'models.form.roles.router.command.vars.ports':
+    'Router 的命名端口。所选 PD 方案分配了 Prometheus 端口时才可使用。',
+  'models.form.roles.router.command.vars.peers':
+    '当前组内全部就绪端点的列表（包含多实例）。请用 for 遍历，for 中的列表名不额外包裹花括号。',
+  'models.form.roles.router.command.vars.peerUrl':
+    '循环中当前端点的 HTTP URL。遍历 decode 时可使用 d.url。',
+  'models.form.roles.router.command.vars.peerAddress':
+    '循环中当前端点的 IP 地址和服务端口。',
+  'models.form.roles.router.command.vars.peerPorts':
+    '当前端点的命名端口，bootstrap 仅在所选 PD 方案分配该端口时可用。',
+  'models.form.roles.router.command.vars.urls':
+    '对应端点的 URL 字符串列表。需先 join，再将整个表达式放在输出花括号中；不能直接输出整个列表。',
+  'models.form.roles.router.command.vars.modelName':
+    '部署对外提供服务时使用的模型名称。',
+  'models.form.roles.router.command.syntax':
+    '支持变量、单层 for 循环和 join。未知变量会被拒绝；缺少运行时值时无法启动。',
+  'models.form.roles.router.command.membership':
+    '引用 P/D 端点的命令会在成员变化时重新展开并重启 Router；静态地址需手动维护。',
   'models.form.roles.router.routeArgs': '路由参数',
   'models.form.roles.router.routeArgs.tips':
     'Router 进程启动时的命令行参数。带锁的由 GPUStack 按组的落点渲染，不可编辑。',
@@ -588,17 +671,17 @@ export default {
   'models.pd.degraded.engineVersion':
     '当前固定的引擎版本低于所选 PD 方案声明支持的版本范围。这是允许的 —— 自建镜像可能带有私有版本号 —— 但方案所依赖的行为可能并不存在：例如 SGLang 低于 0.5.7 时，缩容下线的成员无法注销，仍会继续接收流量。',
   'models.pd.degraded.pairingUnverified':
-    '配对参数只有一侧显式声明，另一侧沿用引擎默认值，GPUStack 无法判定两者是否一致 —— 常见于 --max-model-len、--block-size、--kv-cache-layout，以及一侧写 auto、另一侧写具体 dtype。这不代表配对是错的，只代表没有任何检查验证过它。在两个角色上都写明该参数即可被校验。',
+    'GPUStack 无法确认 Prefill 和 Decode 的部分设置是否满足配对要求。常见情形是一个角色显式指定了某项配对参数的值，另一个角色沿用引擎默认值（如 --max-model-len、--block-size 或 --kv-cache-layout），或由引擎自动选择参数值（如一个角色将 --dtype 设为 auto，另一个设为 float16）。\n\n部署可继续，对于上述情况，请为两个角色显式设置具体值，以便 GPUStack 校验。',
   'models.pd.degraded.pairingTP':
     '按成员实际拿到的卡重新算出的有效张量并行度，违反了该 PD 方案声明的方向：NIXL 要求 decode 不窄于 prefill，昇腾 Mooncake 要求 prefill 不窄于 decode。准入阶段查不出来 —— 一个既不固定卡、也不写 --tensor-parallel-size 的角色，在落位之前根本没有数可查。请在两个角色上都设置 --tensor-parallel-size，或给它们符合方案要求的卡数。',
   'models.pd.admission.infeasible':
     '当前可用算力放不下这一组（需要 {required}，可用 {available}）。可减少副本数、换用切分卡型，或增加节点。',
   'models.pd.ratio.waiting': '配比 {configured}（当前 {current}，等待 {role}）',
   'models.instance.draining.tips':
-    '已缩容。不再接收新请求，等还在拉取它 KV 缓存的 decode 完成后删除。',
+    '正在停止实例；全部 Workload 停止前保留实例记录。',
   'models.pd.group.restarting.brief': '重启中…',
   'models.pd.group.restarting.progress':
-    '组级重启中：成员是被主动停止后重建的，目前 {ready}/{total} 已就绪。副本数偏低是因为这个，而不是因为组出了故障。',
+    '等待全部旧 Workload 停止后重建通信组，当前 {ready}/{total} 就绪。',
   'models.pd.group.restart.confirm':
     '此修改需要重启整个 PD 组：将先停止全部 {total} 个实例，再以新配置重建，期间该模型不可用。',
   'models.pd.instance.stale': '该实例使用旧版配置，重启整组后生效。',
@@ -627,6 +710,9 @@ export default {
     '这个角色启动时传给引擎的参数。带锁的由 GPUStack 按 PD 模式注入，你自己加的追加在后面。',
   'models.form.roles.managed.env.tips':
     '这个角色容器里的环境变量。带锁的由 GPUStack 注入，多为控制面地址与网卡。',
+  'models.form.roles.env.mode': '角色环境变量模式',
+  'models.form.roles.env.merge': '继承并覆盖',
+  'models.form.roles.env.replace': '只用本角色变量',
   'models.form.roles.managed.mounts.tips':
     '从宿主机挂进容器的路径。只能由 GPUStack 添加：传输方案需要读的宿主机文件，加速器运行时不会自动带进来。',
   'models.form.roles.resources': '资源',

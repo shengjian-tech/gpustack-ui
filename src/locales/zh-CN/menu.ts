@@ -1,4 +1,7 @@
 export default {
+  'menu.resources.workerDetail': '节点详情',
+  'menu.resources.gpuDetail': 'GPU 详情',
+  'menu.models.deploymentDetail': '模型详情',
   'menu.dashboard': '概览',
   'menu.playground': '试验场',
   'menu.playground.rerank': '重排',
@@ -6,6 +9,7 @@ export default {
   'menu.playground.chat': '对话',
   'menu.playground.speech': '语音',
   'menu.playground.text2images': '图像',
+  'menu.playground.decision': '决策',
   'menu.playground.video': '视频',
   'menu.compare': '多模型对比',
   'menu.models': '模型服务',

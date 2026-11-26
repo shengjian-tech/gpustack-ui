@@ -1,5 +1,7 @@
 import { PageAction } from '@/config';
+import { modelCategoriesMap } from '@/pages/llmodels/config';
 import ProviderLogo from '@/pages/maas-provider/components/provider-logo';
+import { isDecisionServiceType } from '@/pages/maas-provider/config/providers';
 import { MinusOutlined, PlusOutlined } from '@ant-design/icons';
 import {
   AutoTooltip,
@@ -17,6 +19,7 @@ import {
   forwardRef,
   useEffect,
   useImperativeHandle,
+  useMemo,
   useRef,
   useState
 } from 'react';
@@ -35,15 +38,9 @@ const OptionWrapper = styled.span`
   }
 `;
 
-const LabelWrapper = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 8px;
-`;
-
 // stands in for a selected target's title on the collapsed card header,
 // matching the kv-cache form's L2 storage backend entry title (createStyles,
-// per the no-new-styled-components rule; the two above are legacy).
+// per the no-new-styled-components rule; OptionWrapper above is legacy).
 const useStyles = createStyles(({ css }) => ({
   // Typography for the section heading's title span. The row layout itself
   // is an antd Flex at the usage site (no hand-written display:flex per the
@@ -92,6 +89,25 @@ const TargetsForm = forwardRef((props, ref) => {
   const form = Form.useFormInstance<FormData>();
   const targets = Form.useWatch('targets', form) || [];
   const lbPolicyMode = Form.useWatch('lb_policy_mode', form);
+  // Decision-service providers (TypeSafe / Jev) are legitimate route targets
+  // only for routes in the decision category (gpustack/gpustack#6813). The
+  // source-models hook is category-agnostic (shared by every route form), so
+  // the category scoping happens here, at the form boundary: a decision
+  // provider's "models" are decision engines — never inference backends — and
+  // an ordinary LLM route must not be saved with one as its target.
+  const routeCategories = Form.useWatch('categories', form);
+  const isDecisionRoute = !!routeCategories?.includes?.(
+    modelCategoriesMap.decision
+  );
+  const selectableSourceModels = useMemo(
+    () =>
+      isDecisionRoute
+        ? sourceModels
+        : sourceModels.filter(
+            (group) => !isDecisionServiceType((group as any).providerType)
+          ),
+    [sourceModels, isDecisionRoute]
+  );
   // `=== policy`, not `!== weighted`: Form.useWatch returns undefined on the
   // first frame (it initializes in an effect), and undefined should fall to
   // weighted — the create-flow default — instead of flashing the weight
@@ -186,7 +202,7 @@ const TargetsForm = forwardRef((props, ref) => {
     // is fetched at mount, so the lookup is available by the time the user
     // reaches the LB section.
     getTargetModelNames: (): string[] => {
-      const deployments = sourceModels.find(
+      const deployments = selectableSourceModels.find(
         (group) => group.value === 'deployments'
       );
       const targetList: FormData['targets'] =
@@ -282,7 +298,9 @@ const TargetsForm = forwardRef((props, ref) => {
     if (!value || value.length === 0) {
       return intl.formatMessage({ id: 'providers.form.target.placeholder' });
     }
-    const parent = sourceModels.find((model: any) => model.value === value[0]);
+    const parent = selectableSourceModels.find(
+      (model: any) => model.value === value[0]
+    );
     const child = parent?.children?.find(
       (item: any) => item.value === value[1]
     );
@@ -359,7 +377,7 @@ const TargetsForm = forwardRef((props, ref) => {
         .map((item) => buildKey(item.value))
     );
 
-    return sourceModels
+    return selectableSourceModels
       .map((model) => {
         const children = model.children?.filter((child) => {
           const key = buildKey([child.data?.parentId, child.value]);
@@ -375,24 +393,31 @@ const TargetsForm = forwardRef((props, ref) => {
       .filter((model) => model.children && model.children.length > 0);
   };
 
-  const displayRender = (labels: any[], option: any) => {
+  const renderPrefix = (value: any[]) => {
+    // Reserve space for the logo in both the selected label and search input.
+    const providerType = _.get(
+      selectableSourceModels.find((model) => model.value === value?.[0]),
+      'providerType'
+    );
+
+    return providerType ? <ProviderLogo provider={providerType} /> : undefined;
+  };
+
+  const displayRender = (labels: any[]) => {
     return (
-      <LabelWrapper>
-        <ProviderLogo provider={_.get(option, '0.providerType') as string} />
-        <AutoTooltip
-          ghost
-          maxWidth={300}
-          title={
-            <span>
-              {labels[0]} / {labels[1]}
-            </span>
-          }
-        >
+      <AutoTooltip
+        ghost
+        maxWidth={300}
+        title={
           <span>
             {labels[0]} / {labels[1]}
           </span>
-        </AutoTooltip>
-      </LabelWrapper>
+        }
+      >
+        <span>
+          {labels[0]} / {labels[1]}
+        </span>
+      </AutoTooltip>
     );
   };
 
@@ -502,6 +527,7 @@ const TargetsForm = forwardRef((props, ref) => {
               {intl.formatMessage({ id: 'routes.form.target.add' })}
             </Button>
           </Flex>
+
           <div
             style={{
               display: 'flex',
@@ -513,7 +539,6 @@ const TargetsForm = forwardRef((props, ref) => {
               <div
                 key={index}
                 style={{
-                  border: '1px solid var(--ant-color-border)',
                   borderRadius: 'var(--ant-border-radius-lg)'
                 }}
               >
@@ -618,6 +643,7 @@ const TargetsForm = forwardRef((props, ref) => {
                         id: 'providers.form.target.placeholder'
                       })}
                       value={item.value}
+                      prefix={renderPrefix(item.value)}
                       options={filterOptions(item.value)}
                       showCheckedStrategy="SHOW_CHILD"
                       displayRender={displayRender}
@@ -723,6 +749,11 @@ const TargetsForm = forwardRef((props, ref) => {
               }
             }}
             styles={{
+              // Match the floating-label content offset in core-ui's wrapper.
+              prefix: {
+                paddingBlockStart:
+                  'calc(var(--ant-padding-sm) + var(--ant-padding-xs))'
+              },
               popup: {
                 listItem: {
                   padding: '5px 10px',
@@ -740,6 +771,7 @@ const TargetsForm = forwardRef((props, ref) => {
             })}
             maxTagCount={1}
             value={fallbackValues.value}
+            prefix={renderPrefix(fallbackValues.value)}
             options={filterOptions(fallbackValues.value)}
             onChange={(value, options) => handleFallbackChange(value, options)}
             showCheckedStrategy="SHOW_CHILD"

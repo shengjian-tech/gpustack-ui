@@ -1,4 +1,182 @@
 export default {
+  'benchmark.storage.title': 'Arşiv depolama',
+  'benchmark.storage.used': 'Kaydedilen izleme verileri',
+  'benchmark.storage.remaining': 'Kullanılabilir kapasite',
+  'benchmark.storage.unlimited': 'Sınırsız kapasite',
+  'benchmark.storage.limit': 'Genel kapasite sınırı',
+  'benchmark.storage.warning':
+    'Depolama kullanımı %{threshold} düzeyine ulaştı.',
+  'benchmark.storage.full':
+    'Kapasite sınırına ulaşıldı. Yeni arşiv yazmaları duraklatıldı.',
+  'benchmark.storage.belowUsage':
+    'Sınır mevcut kullanımdan düşük. Arşivler okunabilir; yeni yazmalar boş alan bekler.',
+  'benchmark.storage.policy':
+    'Tüm Server aynı sınırı paylaşır. Geçmiş otomatik silinmez. Alan boşaldığında arşivleme otomatik yeniden denenir.',
+  'benchmark.storage.scope':
+    'Sıkıştırılmış benchmark izleme arşivlerinin boyutu hesaplanır. Veritabanı dizinleri, günlükleri ve yedekleri ayrı hesaplanır.',
+  'benchmark.storage.invalid':
+    'En fazla 8,388,607.999999999 GiB pozitif kapasite girin veya sınırsız kapasiteyi seçin.',
+  'benchmark.storage.loadFailed': 'Depolama kapasitesi okunamadı.',
+  'benchmark.storage.saveFailed':
+    'Kapasite sınırı kaydedilemedi. Girdiniz korundu.',
+  'benchmark.storage.permission':
+    'Arşiv kapasitesini yalnızca platform yöneticileri yönetebilir.',
+  'benchmark.storage.reload': 'Yeniden dene',
+  'benchmark.monitoring.archive.capacityFull':
+    'Arşivleme duraklatıldı · kapasite sınırı',
+  'benchmark.monitoring.archive.capacityHelp':
+    'Kaydedilmiş izleme okunabilir. Yöneticiden alan açmasını isteyin; arşivleme otomatik yeniden denenir.',
+  'benchmark.monitoring.runChanged':
+    'Bu bağlantı farklı bir kıyaslama çalışmasına ait. Bu sonuçların izleme verilerini görmek için geçerli çalışmayı açın.',
+  'benchmark.monitoring.archive.not_archived': 'Arşivlenmedi',
+  'benchmark.monitoring.archive.ready': 'İzleme kaydedildi',
+  'benchmark.monitoring.archive.partial': 'Kısmi arşiv',
+  'benchmark.monitoring.archive.partialSamples':
+    'Kaydedildi · bazı kaynak örnekleri eksik',
+  'benchmark.monitoring.archive.partialSamplesHelp':
+    'Arşivleme tamamlandı. Bazı kaynak metriklerinin örneklerinde boşluklar var. İstemci benchmark sonuçları ayrı gösterilir.',
+  'benchmark.monitoring.archive.partialSamplesBoundary':
+    'Kaynak toplama zamanı ve hız/gecikme hareketli pencereleri sınır sorgu değerlendirmelerini boş bırakabilir. Kapsam ham toplama sayısını değil sorgu değerlendirme noktalarını sayar; eksikler sıfırla doldurulmaz.',
+  'benchmark.monitoring.archive.sampleCoverage':
+    'Geçerli aralıkta en düşük geçerli sorgu noktası kapsamı: {observed}/{expected} (%{percent}).',
+  'benchmark.monitoring.archive.shortPhaseCoverage':
+    'Kaydedilen {total} fazın {count} tanesi {seconds} saniyelik hareketli pencereyi aşmaz; ilgili hız/gecikme eğilimleri faz içinde tam pencereye sahip değildir.',
+  'benchmark.monitoring.archive.failed': 'Arşivleme başarısız',
+  'benchmark.monitoring.archive.expired': 'Arşivin süresi doldu',
+  'benchmark.monitoring.archive.no_data': 'İzleme verisi yok',
+  'benchmark.monitoring.archive.pending': 'Arşivleme bekliyor',
+  'benchmark.monitoring.archive.capturing': 'Arşivleniyor',
+  'benchmark.monitoring.archive.finalizing': 'Arşiv tamamlanıyor',
+  'benchmark.monitoring.archive.unavailable': 'Arşive erişilemiyor',
+  'benchmark.monitoring.archive.permission': 'Arşivi yeniden deneme izni yok',
+  'benchmark.monitoring.archive.retryFailed': 'Arşivi yeniden deneme başarısız',
+  'benchmark.monitoring.archive.retry': 'Arşivi yeniden dene',
+  'benchmark.monitoring.archive.help':
+    'Kaydedilen izleme, bu çalışmayı ve ölçülen aşamalarını yeniden oynatır.',
+  'benchmark.monitoring.archive.size': 'İzleme arşivi boyutu: {size}',
+  'benchmark.monitoring.archive.checkpointSize':
+    'Şu ana kadar kaydedilen: {size}',
+  'benchmark.monitoring.archive.capturedUntil': 'Toplanan son zaman',
+  'benchmark.monitoring.archive.expiresAt': 'Son kullanma zamanı',
+  'benchmark.monitoring.client': 'İstemci',
+  'benchmark.monitoring.requestLatency': 'Toplam istek süresi',
+  'benchmark.monitoring.resourceDrilldownHelp':
+    'Geçerli aralığı koruyarak erişilebilir Worker veya GPU açılır. Ayrıntılar fiziksel donanım geçmişini gösterir; adlar çalıştırma anlık görüntüsüdür.',
+  'benchmark.monitoring.peakSourceChanged': 'Tepe kaynağı değişti',
+  'benchmark.monitoring.peakSourceUnavailable': 'Tepe kaynağı bilinmiyor',
+  'benchmark.monitoring.peakComparisonDefinition':
+    'Örneklenen tepeler kaynak ve zaman içerir. Değişimler yalnızca eşleşen kaynaklar için gösterilir.',
+  'benchmark.detail.slo.boundary': 'SLO sınırı',
+  'benchmark.detail.slo.firstBreachLoad': 'İlk başarısız yük:',
+  'benchmark.detail.slo.measurementUnavailable': 'Ölçüm verisi yok',
+  'benchmark.detail.slo.moreTargets': '{count} ek SLO hedefi',
+  'benchmark.detail.slo.moreFailures': '+{count} hedef karşılanmadı',
+  'benchmark.detail.slo.successBelow':
+    'Başarı oranı %{actual}, %{threshold} sınırının altında',
+  'benchmark.detail.slo.allMeasuredPassed':
+    'Ölçülen tüm noktalar SLO hedeflerini karşıladı',
+  'benchmark.detail.slo.noHigherBreach':
+    'Daha yüksek yükte SLO ihlali gözlemlenmedi',
+  'benchmark.detail.configSource.fallback.title':
+    'Başlangıç yapılandırması kaydedilmemiş',
+  'benchmark.detail.configSource.fallback.description':
+    '{instances} için gösterilen ayarlar, kıyaslama oluşturulurken geçerli olan model yapılandırmasından alınmıştır ve yalnızca referans amaçlıdır.',
+  'benchmark.form.multipleEndpoints.tips':
+    'Bu örneğin birden fazla çıkarım uç noktası var. Örnek kıyaslaması istekleri yalnızca bir uç noktaya gönderdiğinden örneğin tam performansını ölçemeyebilir. Bunun yerine bir rotayı kıyaslamayı değerlendirin.',
+  'benchmark.detail.result.selectMeasuredPoint':
+    '{load} {unit} ölçüm noktasını seç',
+  'benchmark.detail.metric.ttftP99': 'TTFT p99',
+  'benchmark.detail.metric.tpotP99': 'TPOT p99',
+  'benchmark.detail.metric.itlP99': 'ITL p99',
+  'benchmark.detail.statistics.p25': 'P25',
+  'benchmark.detail.statistics.p50': 'P50',
+  'benchmark.detail.statistics.p75': 'P75',
+  'benchmark.detail.statistics.p90': 'P90',
+  'benchmark.detail.stopReason.throughputGainConverged':
+    'Verim artışı yakınsaması',
+  'benchmark.detail.stopReason.throughputGainConverged.detail':
+    'Son {points} ince arama noktasında kaydedilen zirvenin toplam artışı %{gain} ile %{threshold} eşiğinin altında kaldı; ince arama sona erdi. Bu sonuç yalnızca ölçülen noktaları kapsar.',
+  'benchmark.detail.stopReason.throughputGainConverged.baseline':
+    'Pencere başlangıcı: {load} {unit} yükte {throughput} tok/s',
+  'benchmark.detail.stopReason.throughputGainConverged.best':
+    'Pencerede kaydedilen en iyi: {load} {unit} yükte {throughput} tok/s',
+  'benchmark.detail.stopReason.throughputGainConverged.range':
+    'En iyi noktanın iki yanındaki ölçülen yükler: {lower}–{upper} {unit}',
+  'benchmark.detail.stopReason.throughputGainConverged.point':
+    'İnce arama noktası {point}: {load} {unit}, toplam TPS {throughput} tok/s, o ana kadarki en iyi {best} tok/s',
+  'benchmark.detail.statistics.load': 'Yük ve verim',
+  'benchmark.detail.statistics.latency': 'Gecikme',
+  'benchmark.detail.statistics.tokens': 'İstek boyutu istatistikleri',
+  'benchmark.detail.statistics.requestRate': 'Gerçekleşen istek hızı',
+  'benchmark.detail.statistics.concurrency': 'Gerçekleşen eşzamanlılık',
+  'benchmark.detail.statistics.requestsUnit': 'istek',
+  'benchmark.detail.statistics.tokensUnit': 'token/istek',
+  'benchmark.detail.statistics.successTotal': 'Başarılı / toplam istek',
+  'benchmark.detail.statistics.requestSize': 'İstek boyutu',
+  'benchmark.detail.statistics.requestSizeNote':
+    'Girdi / çıktı token dağılımları',
+  'benchmark.detail.statistics.load.min.tip':
+    'Bu aşamada kaydedilen en düşük değerdir. Hızlar olay zamanlarına dayanır; eşzamanlılık işlenmekte olan istekleri sayar.',
+  'benchmark.detail.statistics.load.max.tip':
+    'Bu aşamada kaydedilen en yüksek değerdir. Kısa hız sıçramaları sürdürülebilir kapasiteyi göstermez. Ana zirve aşamaların ortalama toplam TPS değerinden seçilir.',
+  'benchmark.detail.statistics.latency.min.tip':
+    'Bu aşamadaki gecikme ölçütünün en küçük örneğidir. Birimler satırda belirtilir.',
+  'benchmark.detail.statistics.latency.max.tip':
+    'Bu aşamadaki gecikme ölçütünün en büyük örneğidir. ITL Max en uzun akış çıktısı aralığıdır.',
+  'benchmark.detail.statistics.tokens.min.tip':
+    'Bu aşamadaki başarılı isteklerin en düşük girdi/çıktı token sayısıdır.',
+  'benchmark.detail.statistics.tokens.max.tip':
+    'Bu aşamadaki başarılı isteklerin en yüksek girdi/çıktı token sayısıdır.',
+  'benchmark.detail.latency.scrollHint':
+    'Tüm yüzdelikleri görmek için yatay kaydırın',
+  'benchmark.detail.latency.metric': 'Metrik',
+  'benchmark.detail.latency.endToEnd': 'Uçtan uca gecikme',
+  'benchmark.detail.validity.throughputDeclineGeneric':
+    'Toplam TPS’deki sürekli düşüş nedeniyle test erken sona erdi. SLO sınırı bulunamadı.',
+  'benchmark.detail.validity.declineEvidence.peak':
+    'Ölçülen zirve: {tps} tok/s',
+  'benchmark.detail.validity.declineEvidence.concurrency':
+    'Eşzamanlılık {rate}: {tps} tok/s (%{drop} düşüş)',
+  'benchmark.detail.validity.declineEvidence.rate':
+    'Hedef istek hızı {rate} req/s: {tps} tok/s (%{drop} düşüş)',
+  'benchmark.detail.validity.declineEvidence.details':
+    'Verim değişikliklerini görüntüle',
+  'benchmark.detail.marker.sloCapacity.tip':
+    'Yapılandırılan tüm SLO hedeflerini sağlayan en yüksek ölçülen yük.',
+  'benchmark.detail.marker.peakThroughput.tip':
+    'Ölçülen noktalar arasında kaydedilen en yüksek toplam TPS.',
+  'benchmark.detail.stage.measuredRate.tip':
+    'İstek tamamlanma zamanlarına göre saniyede başarıyla tamamlanan isteklerin ölçülen hızıdır. Yapılandırılan geliş hızı değildir.',
+  'benchmark.detail.stage.measuredConcurrency.tip':
+    'Başarılı isteklerin başlangıçtan tamamlanmaya kadar olan aralıklarına göre ölçülen ortalama eşzamanlılıktır.',
+  'benchmark.detail.stage.configuredConcurrency': 'Hedef eşzamanlılık',
+  'benchmark.detail.stage.configuredRate': 'Hedef istek hızı',
+  'benchmark.detail.stage.measuredConcurrency': 'Gerçekleşen eşzamanlılık Ort.',
+  'benchmark.detail.stage.measuredRate': 'Gerçekleşen istek hızı Ort.',
+  'benchmark.detail.validity.throughputDecline':
+    'Artan yükteki ardışık {points} aşamada toplam TPS ölçülen zirvenin en az %{threshold} altında kaldığı için test erken sona erdi. SLO sınırı bulunamadı.',
+  'benchmark.detail.stopReason.throughputDecline': 'Verim düşüşü koruması',
+  'benchmark.detail.result.load': 'Sonuç yükü',
+  'benchmark.detail.result.boundaryPair':
+    '{pass} {unit} SLO’yu sağladı; {fail} {unit} sağlamadı',
+  'benchmark.detail.result.sloConcurrency':
+    'SLO’yu sağlayan en yüksek ölçülen eşzamanlılık',
+  'benchmark.detail.result.sloRate':
+    'SLO’yu sağlayan en yüksek ölçülen istek hızı',
+  'benchmark.detail.result.totalPeak': 'Ölçülen en yüksek toplam verim',
+  'benchmark.detail.result.measured': 'Ölçüm sonucu',
+  'benchmark.detail.result.currentMeasured': 'Güncel ölçüm sonucu',
+  'benchmark.detail.result.noSloPoint': 'Ölçülen hiçbir nokta SLO’yu sağlamadı',
+  'benchmark.detail.result.boundaryLocated': 'SLO sınırı bulundu',
+  'benchmark.detail.result.boundaryUnknown':
+    'Daha yüksek SLO sınırı bulunamadı',
+  'benchmark.detail.result.inProgress': 'Ölçüm sürüyor',
+  'benchmark.detail.result.peakFact':
+    'Tepe Verim: {load} {unit} düzeyinde {throughput} tok/s',
+  'benchmark.form.load.minimumRate': 'En az {min} req/s istek hızı girin',
+  'benchmark.form.load.positiveConcurrency':
+    'Pozitif bir tam sayı eşzamanlılık değeri girin',
+  'benchmark.form.load.rangeError': 'Üst sınır alt sınırdan büyük olmalıdır',
   'benchmark.title': 'Kıyaslamalar',
   'benchmark.button.add': 'Kıyaslama Ekle',
   'benchmark.button.edit': 'Kıyaslamayı Düzenle',
@@ -24,9 +202,13 @@ export default {
   'benchmark.form.loadType.sweep': 'Otomatik Tarama',
   'benchmark.form.autoTune': 'Otomatik Ayar',
   'benchmark.form.autoTune.rate.tip':
-    'Bu çalıştırmada ölçülen yük noktaları — bir aşama = bir ölçüm noktası. Otomatik ayar, çıkış verimi artmayı bırakana (zirve) kadar istek hızını kendiliğinden yükseltir; noktaları elle girmeniz gerekmez. Sabit bir hız listesi çalıştırmak için "Elle" seçeneğine geçin.',
+    'Yük ekseni saniyedeki istek sayısını kontrol eder. Elle mod, aşama listesindeki istek hızlarını çalıştırır; her aşama bir ölçülen yük noktasıdır.',
   'benchmark.form.autoTune.concurrency.tip':
-    'Bu çalıştırmada ölçülen yük noktaları — bir aşama = bir ölçüm noktası. Otomatik ayar, gecikme hedefleri karşılanamayana (SLO sınırı) kadar eşzamanlılığı kendiliğinden artırır; noktaları elle girmeniz gerekmez. Sabit bir eşzamanlılık listesi çalıştırmak için "Elle" seçeneğine geçin.',
+    'Yük ekseni eşzamanlı istek sayısını kontrol eder. Elle mod, aşama listesindeki eşzamanlılık düzeylerini çalıştırır; her aşama bir ölçülen yük noktasıdır.',
+  'benchmark.form.autoTune.goal.throughput':
+    'Gecikme SLO hedefi yoksa Otomatik Ayar toplam verimin zirvesini arar.',
+  'benchmark.form.autoTune.goal.slo':
+    'Otomatik Ayar, yapılandırılmış tüm Ort./P95/P99 gecikme SLO hedeflerini karşılayan en yüksek yükü arar.',
   'benchmark.form.autoTune.rangeRate': 'Arama Aralığı · İstek Hızı (req/s)',
   'benchmark.form.autoTune.rangeFrom': 'Başlangıç',
   'benchmark.form.autoTune.rateFrom': 'Başlangıç Hızı (req/s)',
@@ -113,6 +295,7 @@ export default {
   'benchmark.form.rate': 'İstek Hızı (req/s)',
   'benchmark.form.concurrency': 'Eşzamanlılık',
   'benchmark.form.stages': 'Aşamalar',
+  'benchmark.form.load.single': 'Tek çalıştırma',
   'benchmark.form.stages.mode.manual': 'Elle',
   'benchmark.detail.stageLimits': 'Aşama Başına Limitler',
   'benchmark.form.addStage': 'Aşama Ekle',
@@ -198,7 +381,7 @@ export default {
   'benchmark.table.tailLatency': 'Kuyruk Gecikmesi',
   'benchmark.table.columnSettings': 'Sütun Ayarları',
   'benchmark.detail.summary.results': 'Test Sonuçları',
-  'benchmark.detail.summary.recommendation': 'En İyi Çalışma Noktası',
+  'benchmark.detail.summary.recommendation': 'Ana sonuç',
   'benchmark.detail.summary.supporting': 'Ayrıntılı metrikler',
   'benchmark.detail.summary.stages': 'Aşamaya göre sonuçlar',
   'benchmark.detail.summary.totalStages': 'aşama',
@@ -231,9 +414,9 @@ export default {
   'benchmark.detail.validity.sloNeverMet':
     'Gecikme hedeflerini karşılayan hiçbir ölçüm noktası yok — sunucu bu SLO için çok yavaş; hedefleri düşürün veya dağıtımı değiştirin.',
   'benchmark.detail.validity.sloNotBinding':
-    'Gecikme eşikleri sonucu hiç belirlemedi — ölçülen en yüksek yükte bile en sıkı bütçenin yalnızca %{used} kadarı kullanıldı — ve verim {rate} değerinde zaten zirveye ulaşmıştı. Bu koşuyu sınırlayan şey kapasiteydi, gecikme bütçesi değil: {rate} bir verim üst sınırıdır, SLO sınırı değil; dolayısıyla en iyi çalışma noktası orasıdır (ötesinde fazladan yük yalnızca kuyruğa girer: verim artmaz, gecikme sürekli kötüleşir). Gerçek bir SLO sınırı bulmak için eşikleri sıkılaştırıp yeniden ölçün.',
+    'SLO sınırı bulunamadı. En yüksek ölçülen yük gecikme hedeflerini karşılarken arama {rate} yakınındaki verim platosunda durdu. Uygun aralık ve bütçe içinde SLO aramasını sürdürün.',
   'benchmark.detail.validity.notSaturated':
-    'En iyi çalışma noktası en yüksek ölçülen noktadır ve hiçbir şey aşırı yüklenmedi — gerçek optimum daha yüksek olabilir. Arama aralığının üst sınırını artırıp yeniden çalıştırın.',
+    'En iyi çalışma noktası en yüksek ölçülen noktadır ve hiçbir ölçüm noktasında istek başarı oranı %95’in altına düşmedi — gerçek optimum daha yüksek olabilir. Arama aralığının üst sınırını artırıp yeniden çalıştırın.',
   'benchmark.detail.validity.budgetExhausted':
     'Sonuç araması tamamlanmadan ölçüm bütçesi tükendi. {which, select, seconds{Maksimum Toplam Süre} other{Maksimum Test Noktası}} değerini artırıp yeniden ölçün.',
   'benchmark.detail.validity.saturatedAtLowerBound':
@@ -261,8 +444,8 @@ export default {
   'benchmark.detail.requests.success': 'Başarılı İstekler',
   'benchmark.detail.requests.failed': 'Başarısız İstekler',
   'benchmark.detail.requests.incomplete': 'Tamamlanmamış İstekler',
-  'benchmark.detail.requests.concurrency': 'Eşzamanlılık Ort.',
-  'benchmark.detail.requests.concurrency.max': 'Eşzamanlılık Maks.',
+  'benchmark.detail.requests.concurrency': 'Gerçekleşen eşzamanlılık Ort.',
+  'benchmark.detail.requests.concurrency.max': 'Gerçekleşen eşzamanlılık Maks.',
   'benchmark.detail.percentile.latency': 'Gecikme',
   'benchmark.detail.percentile.inputTokens': 'Giriş Tokenları',
   'benchmark.detail.percentile.outputTokens': 'Çıkış Tokenları',
@@ -295,7 +478,7 @@ export default {
   'benchmark.detail.chart.sloBreached': 'SLO ihlali',
   'benchmark.detail.chart.success': 'Başarı oranı',
   'benchmark.detail.reason.peakTradeoff':
-    'Zirveye ({rate} {unit}) çıkmak verime yalnızca %{gain} ekler, gecikme ise {cost} artar',
+    'Zirve {rate} {unit} düzeyinde: toplam verim %{gain}, TTFT p99 {cost}',
   'benchmark.detail.unit.avg': 'ort.',
   'benchmark.detail.p99.ttft': 'TTFT p99',
   'benchmark.detail.p99.tpot': 'TPOT p99',
@@ -307,9 +490,10 @@ export default {
   'benchmark.detail.summary.stagesHint':
     'Ayrıntı için herhangi bir satıra tıklayın',
   'benchmark.detail.chart.loadSweep': 'Yük taraması',
-  'benchmark.detail.chart.loadSweep.note': 'Yük arttıkça verim ve p99 TTFT',
+  'benchmark.detail.chart.loadSweep.note':
+    'Yük arttıkça toplam verim ve {metric}',
   'benchmark.detail.chart.dualAxisHint':
-    'Sol eksen (verim) doğrusaldır — her kılavuz çizgisi aynı miktarı ekler. Sağ eksen (TTFT p99) logaritmiktir — her çizgi altındakinin 10 katıdır; gecikme binlerce kat değiştiği için doğrusal ölçek dirsek sonrasındaki patlamayı gizler.',
+    'Sol eksen (toplam verim) doğrusaldır — her kılavuz çizgisi aynı miktarı ekler. Sağ eksen, gösterilen gecikme metriği için logaritmiktir — her çizgi altındakinin 10 katıdır. Metriğin adını sağ eksen başlığından okuyabilirsiniz.',
   'benchmark.detail.chart.logHint':
     'Bu eksende her kılavuz çizgisi altındakinin 10 katıdır; eşit oranlar eşit uzaklık olarak okunur. Doğrusal ölçek düşük yüklü aşamaları sıfıra bastırır.',
   'benchmark.detail.chart.ttftDist': 'TTFT dağılımı',
@@ -331,7 +515,7 @@ export default {
   'benchmark.detail.chart.concShortfall':
     'Eşzamanlılık: yapılandırılan vs gerçek',
   'benchmark.detail.chart.concShortfall.note':
-    'İki çizgi neredeyse çakışıyor; bu yüzden fark sağdaki kırmızı ölçekte ayrıca gösteriliyor',
+    'Eksik = max(hedef eşzamanlılık − ölçülen ortalama eşzamanlılık, 0). Her ölçüm noktasında ayrı hesaplanır, birikimli değildir. Ortalama ve fark kesirli olabilir; kırmızı çizgi sıfırdan başlayan bağımsız sağ eksenden okunur.',
   'benchmark.detail.chart.efficiency': 'Verimlilik eğrisi',
   'benchmark.detail.chart.efficiency.note':
     'Uçuştaki istek başına tok/s · getirinin azalmaya başladığı nokta',
@@ -348,31 +532,33 @@ export default {
     'Bazı istekler başarısız olduğu için gösteriliyor',
   'benchmark.detail.chart.legend.shortfall': 'Eksik',
   'benchmark.detail.chart.legend.attainment': 'Korunan',
-  'benchmark.detail.chart.legend.configured': 'Yapılandırılan',
-  'benchmark.detail.chart.legend.achieved': 'Ulaşılan',
-  'benchmark.detail.chart.legend.actual': 'Gerçek (ort.)',
+  'benchmark.detail.chart.legend.configured': 'Hedef',
+  'benchmark.detail.chart.legend.achieved': 'Gerçekleşen Ort.',
+  'benchmark.detail.chart.legend.actual': 'Gerçekleşen Ort.',
   'benchmark.detail.chart.legend.generation': 'Üretim',
   'benchmark.detail.chart.legend.perRequest': 'İstek başına tok/s',
-  'benchmark.detail.chart.axis.latencyMs': 'Gecikme (ms)',
+  'benchmark.detail.chart.axis.latency': 'Gecikme',
   'benchmark.detail.chart.axis.latencySec': 'İstek gecikmesi (s)',
   'benchmark.detail.chart.axis.inFlight': 'Uçuştaki istekler',
   'benchmark.detail.chart.axis.shortfall': 'Eksik (istek)',
   'benchmark.detail.chart.axis.successRate': 'Başarı oranı (%)',
-  'benchmark.detail.chart.axis.load.rate': 'İstek hızı (req/s)',
-  'benchmark.detail.chart.axis.load.concurrency': 'Eşzamanlılık (istek)',
+  'benchmark.detail.chart.axis.load.rate': 'Hedef istek hızı (req/s)',
+  'benchmark.detail.chart.axis.load.concurrency': 'Hedef eşzamanlılık (istek)',
   'benchmark.detail.chart.axis.throughput': 'Toplam verim (tok/s)',
-  'benchmark.detail.chart.axis.concurrencyAvg': 'Ortalama eşzamanlılık (istek)',
+  'benchmark.detail.chart.axis.concurrencyAvg':
+    'Gerçekleşen eşzamanlılık Ort. (istek)',
   'benchmark.detail.reason.peakTradeoffPlain':
-    'Zirveye ({rate} {unit}) çıkmak verime yalnızca %{gain} ekler',
+    'Zirve {rate} {unit} düzeyinde: toplam verim %{gain}',
   'benchmark.detail.summary.showMore': '{n} tane daha göster',
   'benchmark.detail.summary.showLess': 'Daha az göster',
   'benchmark.detail.selectedStage': 'Seçili Aşama',
   'benchmark.detail.showPercentiles': 'Yüzdelikleri göster',
   'benchmark.detail.hidePercentiles': 'Yüzdelikleri gizle',
   'benchmark.detail.status': 'Durum',
-  'benchmark.detail.status.recommended': 'En İyi',
-  'benchmark.detail.status.peak': 'Pik',
+  'benchmark.detail.status.recommended': 'SLO Kapasitesi',
+  'benchmark.detail.status.peak': 'Tepe Verim',
   'benchmark.detail.status.overloaded': 'Aşırı Yük',
+  'benchmark.detail.status.declining': 'Verim düşüşü',
   'benchmark.detail.status.healthy': 'Sağlıklı',
   'benchmark.state.stoppedAt': '%{percent} seviyesinde durduruldu',
   'benchmark.detail.stopReason.label': 'Arama şurada bitti',
@@ -426,5 +612,154 @@ export default {
   'benchmark.form.target.route': 'Rota',
   'benchmark.form.target.route.empty':
     "Bu kümede hizmet verebilen bir LLM'e yönelen rota yok. Bir rota dağıtın ya da bunun yerine bir örnek ölçün.",
-  'benchmark.detail.result.basic': 'Temel'
+  'benchmark.detail.result.basic': 'Temel',
+  'benchmark.monitoring.awaitingStages': 'Ölçülen yük aşamaları bekleniyor',
+  'benchmark.monitoring.recordedRuntime':
+    'Kaydedilen üyelerin motor gözlemleri diğer istekleri içerebilir. İstemci aşama sonuçları ve kaynak istatistikleri kendi ölçüm sınırlarını korur.',
+  'benchmark.monitoring.rollingContext':
+    'Eğilimler {seconds}s kayan pencere kullanır; test öncesi veya aşamalar arasındaki gözlemleri içerebilir.',
+  'benchmark.monitoring.measurement': 'Ölçüm',
+  'benchmark.monitoring.measurements': 'ölçüm',
+  'benchmark.monitoring.pointView': 'Ölçüm görünümü',
+  'benchmark.monitoring.loadComparison': 'Yük karşılaştırması',
+  'benchmark.monitoring.explorationProcess': 'Arama süreci',
+  'benchmark.monitoring.loadComparisonHelp':
+    'Aynı girdi uzunluğundaki ölçümleri hedef yüke göre artan sırada karşılaştırın. Her ölçümün özgün izleme örnekleri korunur.',
+  'benchmark.monitoring.explorationProcessHelp':
+    'Ölçümleri kayıtlı yürütme sırası ve arama gruplarıyla izleyin. İzleme gerçek zaman eksenini kullanır; tüm çalıştırma ve aşama yakınlaştırması yalnızca görüntülenen aralığı değiştirir.',
+  'benchmark.monitoring.timeLegendHelp':
+    'Gösterge, görüntülenen aralıktaki son geçerli örneği gösterir; üzerine gelindiğinde veya imleç sabitlendiğinde incelenen örneği gösterir.',
+  'benchmark.monitoring.highestMeasuredPass':
+    'Ölçülen en yüksek SLO uyumlu yük',
+  'benchmark.monitoring.adjacentBreach': 'En yakın yüksek SLO ihlali',
+  'benchmark.monitoring.measuredPeak': 'Ölçülen aktarım zirvesi',
+  'benchmark.monitoring.designation.capacity': 'SLO sınırı',
+  'benchmark.monitoring.designation.breach': 'Sınır üstü',
+  'benchmark.monitoring.search.expand': 'Aralığı genişlet',
+  'benchmark.monitoring.search.refineSlo': 'SLO sınırını daralt',
+  'benchmark.monitoring.search.refinePeak': 'Aktarım aralığını daralt',
+  'benchmark.monitoring.search.manual': 'Manuel ölçümler',
+  'benchmark.monitoring.search.single': 'Tek ölçüm',
+  'benchmark.monitoring.search.probe': 'Doygunluk yoklaması',
+  'benchmark.monitoring.searchHistoryHelp':
+    'Gruplar kayıtlı ölçüm sırasına ve yüklere dayanır: yeni en yüksek yükler aralığı genişletir, bilinen aralıktaki noktalar onu daraltır. Sıralama, ölçüm numaralarını ve izleme zamanlarını değiştirmez.',
+  'benchmark.monitoring.executionHelp':
+    'Ölçümler kayıtlı yürütme sırasıyla gösterilir. Sıralama, numaralarını veya izleme zamanlarını değiştirmez.',
+  'benchmark.monitoring.adjacentLoad': 'Bitişik düşük yük',
+  'benchmark.monitoring.previousPoint': 'Önceki nokta',
+  'benchmark.monitoring.nextPoint': 'Sonraki nokta',
+  'benchmark.monitoring.previousMeasurement': 'Önceki ölçüm',
+  'benchmark.monitoring.nextMeasurement': 'Sonraki ölçüm',
+  'benchmark.monitoring.compareAdjacentLoad': 'Bitişik yükü karşılaştır',
+  'benchmark.monitoring.comparePreviousMeasurement':
+    'Önceki ölçümü karşılaştır',
+  'benchmark.monitoring.inputLength': 'Girdi uzunluğu',
+  'benchmark.monitoring.title': 'Aşamalar ve izleme',
+  'benchmark.monitoring.stageResults': 'Aşama sonuçları',
+  'benchmark.monitoring.stageDetails': 'Aşama ayrıntıları',
+  'benchmark.monitoring.concurrencyUnit': 'eşzamanlılık',
+  'benchmark.monitoring.stage': 'Aşama',
+  'benchmark.monitoring.selectedStage': 'Seçili aşama',
+  'benchmark.monitoring.resourceObservations': 'Kaynak gözlemleri',
+  'benchmark.monitoring.statistics': 'Test istatistikleri',
+  'benchmark.monitoring.stageComparison': 'Aşamaları karşılaştır',
+  'benchmark.monitoring.backResults': 'Sonuçlara dön',
+  'benchmark.monitoring.previous': 'Önceki aşama',
+  'benchmark.monitoring.next': 'Sonraki aşama',
+  'benchmark.monitoring.designation.recommended': 'Önerilen',
+  'benchmark.monitoring.designation.peak': 'Zirve',
+  'benchmark.monitoring.designation.declining': 'Düşüş',
+  'benchmark.monitoring.baseline': 'Karşılaştırma temeli',
+  'benchmark.monitoring.custom': 'Temel aşamayı seç',
+  'benchmark.monitoring.comparePrevious': 'Önceki aşamayla karşılaştır',
+  'benchmark.monitoring.compareCharts': 'Grafiklerde karşılaştır',
+  'benchmark.monitoring.endComparison': 'Karşılaştırmayı bitir',
+  'benchmark.monitoring.comparisonDefinition':
+    'İstemci yüzdelikleri ayrı aşama gözlemleridir. Kaynak yüzdeleri yüzde puanıyla karşılaştırılır. Eksik değerler ve sıfır temel — gösterir.',
+  'benchmark.monitoring.metric': 'Metrik',
+  'benchmark.monitoring.change': 'Değişim',
+  'benchmark.monitoring.percentagePoints': 'yüzde puanı',
+  'benchmark.monitoring.fullRun': 'Tüm test',
+  'benchmark.monitoring.zoomStage': 'Aşamayı yakınlaştır',
+  'benchmark.monitoring.curveRange': 'Grafik zamanı',
+  'benchmark.monitoring.successfulRequests': 'başarılı istek',
+  'benchmark.monitoring.samplingDefinition':
+    'GPU ortalama ve tepe değerleri ilişkili cihaz örneklerindendir. KV ve CPU örnek tepesini, bellek aşama içindeki son örneği gösterir. Paylaşılan kaynaklarda başka yükler olabilir; eksik örnekler sıfırla doldurulmaz.',
+  'benchmark.monitoring.instanceResources': 'Örnek / kaynaklar',
+  'benchmark.monitoring.inference': 'Çıkarım',
+  'benchmark.monitoring.gpuAveragePeak': 'GPU ortalama / tepe',
+  'benchmark.monitoring.gpuPeak': 'GPU örnek tepe değeri',
+  'benchmark.monitoring.kvPeak': 'KV örnek tepe değeri',
+  'benchmark.monitoring.cpuPeak': 'CPU örnek tepe değeri',
+  'benchmark.monitoring.waitingPeak': 'Bekleyen istek tepe değeri',
+  'benchmark.monitoring.memoryEnd': 'Bellek · aşama sonu / toplam',
+  'benchmark.monitoring.peakAt': 'Tepe zamanı',
+  'benchmark.monitoring.highSamples': '≥%90 örnekler',
+  'benchmark.monitoring.samples': 'Örnek sayısı',
+  'benchmark.monitoring.sampling': 'Örnekleme durumu',
+  'benchmark.monitoring.sampled': 'Örnekler mevcut',
+  'benchmark.monitoring.restricted': 'Kaynak gözlemlerine erişim kısıtlı',
+  'benchmark.monitoring.queryFailed': 'İzleme sorgusu başarısız',
+  'benchmark.monitoring.historyNotRecorded':
+    'Bu çalıştırma için izleme ilişkileri kaydedilmemiş. Özgün kıyaslama sonuçları görüntülenebilir.',
+  'benchmark.monitoring.historyAssociationNotVisible':
+    'Kaydedilen model veya örnekler kullanılamıyor ya da görünür değil. Kıyaslama sonuçları kullanılabilir.',
+  'benchmark.monitoring.historyAssociationChanged':
+    'Kaydedilen çalışma ilişkileri değiştiğinden izleme geçmişi güvenilir biçimde gösterilemiyor. Kıyaslama sonuçları kullanılabilir.',
+  'benchmark.monitoring.noSamples': 'Seçilen aralıkta kayıtlı örnek yok',
+  'benchmark.monitoring.noHistory': 'Bu aralıkta izleme geçmişi yok',
+  'benchmark.monitoring.partial': 'Bazı izleme örnekleri eksik',
+  'benchmark.monitoring.timingUnavailable': 'Kesin aşama zamanı yok',
+  'benchmark.monitoring.sloUnset': 'SLO yapılandırılmadı',
+  'benchmark.monitoring.insufficient': 'Yetersiz veri',
+  'benchmark.monitoring.sloPass': '✓ SLO karşılandı',
+  'benchmark.monitoring.sloFail': '✕ SLO aşıldı',
+  'benchmark.monitoring.timeline': 'Aşama zaman çizelgesi',
+  'benchmark.monitoring.totalThroughput': 'Toplam verim',
+  'benchmark.monitoring.instances': 'Örnekler',
+  'benchmark.monitoring.focus': 'Örneğe odaklan',
+  'benchmark.monitoring.allInstances': 'Tüm örnekler',
+  'benchmark.monitoring.instanceOutput': 'Örneğe göre çıktı verimi',
+  'benchmark.monitoring.instanceLoad':
+    'Örneğe göre çalışan ve bekleyen istekler',
+  'benchmark.monitoring.associatedResources': 'İlişkili kaynaklar',
+  'benchmark.monitoring.participation': 'Test katılım aralığı',
+  'benchmark.monitoring.noVisibleResources': 'Yetkili kaynak ilişkisi yok',
+  'benchmark.monitoring.expandAll': 'Tümünü genişlet',
+  'benchmark.monitoring.collapseAll': 'Tümünü daralt',
+  'benchmark.monitoring.viewData': 'Verileri göster',
+  'benchmark.monitoring.backChart': 'Grafiğe dön',
+  'benchmark.monitoring.segmentedHistory':
+    'Uzun test geçmişi sınırlı aralıklarla gösterilir',
+  'benchmark.monitoring.samplingCoverage': 'Sorgu değerlendirme kapsamı',
+  'benchmark.monitoring.peakDevice': 'Tepe cihazı',
+  'benchmark.monitoring.associationCaptured': 'Test ilişkileri kaydedildi',
+  'benchmark.monitoring.resourceChanged': 'Örnek nesli veya kaynaklar değişti',
+  'benchmark.monitoring.loading': 'Gözlemler yükleniyor…',
+  'benchmark.monitoring.notLoaded': 'Henüz sorgulanmadı',
+  'benchmark.monitoring.lowerBound': 'Alt sınır',
+  'benchmark.monitoring.upperBound': 'Üst sınır',
+  'benchmark.monitoring.viewPhaseLatency': 'İstek ve aşama gecikmesini göster',
+  'benchmark.monitoring.refreshMonitoring': 'Gözlemleri yenile',
+  'benchmark.monitoring.allMeasurements': 'Tüm ölçümler',
+  'benchmark.monitoring.zoomMeasurement': 'Ölçümü yakınlaştır',
+  'benchmark.monitoring.segmentCount': '{count} ölçüm',
+  'benchmark.monitoring.rawByLoad': 'Orijinal izleme · yüke göre bölümler',
+  'benchmark.monitoring.rawByTime': 'Orijinal izleme · gerçek zaman',
+  'benchmark.monitoring.segmentProgress':
+    'Artan yük · aşama ilerlemesi %0–100 · ölçümler arasında boşluk',
+  'benchmark.monitoring.segmentHelp':
+    'Ölçümler eşit genişlikte gösterilir. Her bölümde örneklerin sırası, değerleri ve kayan istatistik penceresi korunur. Süreler farklı olabilir; bölümler arasındaki eğim geçen zamanı göstermez. Üzerine gelerek tüm grafiklerde aynı orijinal zamanı inceleyin, sabitlemek için tıklayın. Ölçümü yakınlaştırmak gerçek zaman eksenini gösterir.',
+  'benchmark.monitoring.segmentLegendHelp':
+    'Gösterge: seçili ölçümün son geçerli örneği; üzerine gelindiğinde incelenen örnek.',
+  'benchmark.monitoring.untimedSegments':
+    '{count} ölçümün kayıtlı zaman sınırları yok',
+  'benchmark.monitoring.originalTime': 'Orijinal zaman',
+  'benchmark.monitoring.pinnedSample': 'Sabitlendi',
+  'benchmark.monitoring.segmentLegendReadout':
+    'Gösterge: son geçerli örnek · {measurement}',
+  'benchmark.monitoring.directRouterObservation':
+    'Bu çalışma GPUStack ağ geçidini atlayarak doğrudan PD Router bileşenine bağlanır. Bağımsız giriş TTFT ve istek süresi sunulmaz; istemci sonuçları ve Router/P/D gözlemleri kullanılabilir.',
+  'benchmark.monitoring.directInstanceObservation':
+    'Bu çalışma GPUStack ağ geçidini atlayarak doğrudan örneğe bağlanır. İstemci sonuçları ve örnek gözlemleri kullanılabilir.'
 };

@@ -1,4 +1,28 @@
 export default {
+  'models.instance.workloads.state.pending': 'В ожидании',
+  'models.instance.workloads.state.running': 'Выполняется',
+  'models.instance.workloads.state.stopped': 'Остановлено',
+  'models.instance.workloads.state.failed': 'Ошибка',
+  'models.instance.workloads.state.unknown': 'Неизвестно',
+  'models.instance.workloads.localDPSize': 'Количество локальных DP: {count}',
+  'models.instance.workloads.logicalDPSize':
+    'Количество логических DP: {count}',
+  'models.instance.workloads.apiReady': 'API готов',
+  'models.instance.workloads.apiNotReady': 'API не готов',
+  'models.instance.workloads.apiUnknown': 'Готовность API неизвестна',
+  'models.instance.workloads': 'Workload / rank',
+  'models.instance.workloads.pending': 'Ожидание регистрации Workload',
+  'models.instance.monitor.rank': 'Мониторинг DP {rank}',
+  'models.instance.monitor.engine': 'Мониторинг общего Engine',
+  'models.instance.monitor.smg': 'Мониторинг SMG (attempt {attempt})',
+  'models.instance.monitor.logicalDP': 'Мониторинг логического DP',
+  'models.instance.monitor.logicalRank': 'Логический DP {rank} · общий Engine',
+  'models.instance.monitor.logicalHint':
+    'Логический DP фильтрует общий Engine. Метрики без нативного dp_rank могут показывать No data.',
+  'models.instance.monitor.target': 'Мониторинг R{run} на Worker {worker}',
+  'models.form.external.conflict':
+    'Можно включить только один режим балансировки нагрузки параллелизма данных.',
+
   'models.scaling.paused': 'Приостановлено',
   'models.scaling.waiting': 'Ожидание расписания',
   'models.scaling.resume': 'Возобновить расписание',
@@ -303,6 +327,7 @@ export default {
   'models.table.nouserFound': 'Пользователи не найдены',
   'models.form.performance': 'Производительность',
   'models.form.gpus.notfound': 'GPU не найдены',
+  'models.form.gpus.loadFailed': 'Не удалось загрузить список GPU.',
   'models.form.extendedkvcache': 'Включить расширенный KV-кэш',
   'models.form.chunkSize': 'Размер чанков кэша',
   'models.form.maxCPUSize': 'Максимальный размер CPU кэша (ГиБ)',
@@ -443,6 +468,8 @@ export default {
     'Вы можете ввести локальный путь (например, /path/to/model) или выбрать модель из Hugging Face или ModelScope (например, Tengyunw/qwen3_8b_eagle3). Система автоматически сопоставит модель на основе источника основной модели.',
   'models.form.quantization': 'Квантование',
   'models.form.backend.custom': 'Пользовательский',
+  'models.form.rules.nameWithRoute':
+    'При включённом маршруте модели имя должно начинаться с латинской буквы. Не более 63 символов: латинские буквы, цифры, точки (.), подчёркивания (_) и дефисы (-); последний символ — буква или цифра.',
   'models.form.rules.name':
     'До 63 символов; только буквы, цифры, точки (.), подчёркивания (_) и дефисы (-); должно начинаться и заканчиваться буквенно-цифровым символом.',
   'models.catalog.button.explore': 'Найти больше моделей',
@@ -450,7 +477,8 @@ export default {
   'models.form.gpuPerReplica.tips': 'Введите произвольное число',
   'models.form.generic_proxy': 'Включить универсальный прокси',
   'models.form.enableModelRoute': 'Включить маршрут модели',
-  'models.form.enableModelRoute.tips': 'Включить маршрут модели',
+  'models.form.enableModelRoute.tips':
+    'Создаёт маршрут с тем же именем, что и развёртывание. Имя развёртывания должно начинаться с латинской буквы.',
   'models.form.generic_proxy.tips':
     'После включения универсального прокси вы можете получать доступ к URI-путям, которые не следуют стандарту OpenAI API.',
   'models.form.generic_proxy.button': 'Универсальный прокси',
@@ -555,6 +583,7 @@ export default {
   'models.form.roles.router': 'Маршрутизатор',
   'models.form.roles.override': 'Пользовательские',
   'models.form.roles.inherited': 'Наследуется',
+  'models.form.roles.backend.inherit': 'Наследовать настройки развёртывания',
   'models.form.roles.group.backend': 'Движок и образ',
   'models.form.roles.group.parameters': 'Параметры и переменные среды',
   'models.form.roles.group.scheduling': 'Ресурсы и планирование',
@@ -566,6 +595,65 @@ export default {
   'models.form.roles.group.settings': 'Настройки группы',
   'models.form.roles.group.settings.tips': 'Применяются ко всем ролям',
   'models.form.roles.replicas': 'Реплики',
+  'models.form.roles.router.command.auto.placeholder':
+    'Пустое поле использует команду бэкенда или схемы PD',
+  'models.form.roles.router.command.custom.placeholder':
+    'Введите полную команду Router или используйте определение бэкенда',
+  'models.form.roles.router.command.managed.tips':
+    'Пустое поле использует указанный источник. Полная команда заменяет entrypoint бэкенда.',
+  'models.form.roles.router.command.custom.tips':
+    'Введите полную команду или используйте команду выбранного бэкенда.',
+  'models.form.roles.router.command.manual.tips':
+    'Введите полную команду Router, если бэкенд или схема PD её не предоставляет.',
+  'models.form.roles.router.command.source.role':
+    'Источник команды: команда этого Router',
+  'models.form.roles.router.command.source.backend_version':
+    'Источник команды: версия {backend} · {version}',
+  'models.form.roles.router.command.source.backend_default':
+    'Источник команды: команда по умолчанию {backend}',
+  'models.form.roles.router.command.source.recipe':
+    'Источник команды: схема PD; команда инференса родителя не наследуется',
+  'models.form.roles.router.command.source.missing':
+    'Команда Router отсутствует. Введите её или выберите бэкенд с командой.',
+  'models.form.roles.router.command.priority':
+    'Приоритет: роль → версия бэкенда → команда бэкенда по умолчанию → схема PD. Команда инференса родителя не наследуется.',
+  'models.form.roles.router.command.help': 'Переменные и примеры шаблонов',
+  'models.form.roles.router.command.title': 'Шаблоны команды Router',
+  'models.form.roles.router.command.examples': 'Примеры команд',
+  'models.form.roles.router.command.variables': 'Справочник переменных',
+  'models.form.roles.router.command.copy': 'Копировать пример',
+  'models.form.roles.router.command.example.current':
+    'Команда выбранного режима PD',
+  'models.form.roles.router.command.example.generic':
+    'Передача каждого узла отдельно',
+  'models.form.roles.router.command.example.join':
+    'Списки адресов через запятую',
+  'models.form.roles.router.command.example.note':
+    'Скопируйте весь пример в поле команды. Адреса P/D будут подставлены после готовности движков.',
+  'models.form.roles.router.command.example.generic.note':
+    'Пример синтаксиса своего CLI. Замените your-router и флаги на исполняемый файл и аргументы вашего образа.',
+  'models.form.roles.router.command.vars.workerIp':
+    'IP-адрес Worker, на котором работает этот Router.',
+  'models.form.roles.router.command.vars.port':
+    'Порт сервиса, выделенный этому Router. Сервис должен слушать этот порт.',
+  'models.form.roles.router.command.vars.ports':
+    'Именованный порт Router. Prometheus доступен, только если порт выделен выбранным режимом PD.',
+  'models.form.roles.router.command.vars.peers':
+    'Список готовых конечных точек группы, включая несколько экземпляров. Обходите его через for; имя списка внутри for не нужно заключать в скобки вывода.',
+  'models.form.roles.router.command.vars.peerUrl':
+    'HTTP URL текущей конечной точки в цикле. Для цикла по decode используйте d.url.',
+  'models.form.roles.router.command.vars.peerAddress':
+    'IP-адрес и порт сервиса текущей конечной точки в цикле.',
+  'models.form.roles.router.command.vars.peerPorts':
+    'Именованный порт конечной точки. bootstrap доступен, только если он выделен выбранным режимом PD.',
+  'models.form.roles.router.command.vars.urls':
+    'Списки строк URL. Примените join и заключите всё выражение в скобки вывода. Сам список напрямую вывести нельзя.',
+  'models.form.roles.router.command.vars.modelName':
+    'Имя модели, под которым развёртывание предоставляет сервис.',
+  'models.form.roles.router.command.syntax':
+    'Доступны переменные, одноуровневые циклы for и join. Неизвестные имена отклоняются; отсутствие значений при запуске приводит к ошибке.',
+  'models.form.roles.router.command.membership':
+    'Команды со ссылками на P/D заново формируются и перезапускают Router при изменении участников. Статические адреса обновляются вручную.',
   'models.form.roles.router.routeArgs': 'Аргументы маршрутизации',
   'models.form.roles.router.routeArgs.tips':
     'Командная строка запуска процесса маршрутизатора. Строки с замком формирует GPUStack на основе размещения группы; редактировать их нельзя.',
@@ -631,7 +719,7 @@ export default {
   'models.pd.degraded.engineVersion':
     'Закреплённая версия движка ниже диапазона, поддержку которого объявляет выбранный PD-рецепт. Это допустимо — у самостоятельно собранного образа может быть собственный номер версии, — но поведения, на которое рассчитывает рецепт, может не оказаться: например, на SGLang ниже 0.5.7 участника, выведенного при уменьшении числа реплик, нельзя снять с регистрации, и он продолжает принимать трафик.',
   'models.pd.degraded.pairingUnverified':
-    'Одна роль задаёт параметр связывания явно, а другая оставляет его значению движка по умолчанию, поэтому GPUStack не смог проверить их согласованность — обычно это --max-model-len, --block-size, --kv-cache-layout либо auto с одной стороны против явного dtype с другой. Это не значит, что пара настроена неверно, — значит, что её никто не проверил. Укажите параметр в обеих ролях, чтобы он проверялся.',
+    'GPUStack не удалось подтвердить, что некоторые настройки Prefill и Decode соответствуют требованиям к связыванию ролей. Часто это происходит, когда для одной роли значение параметра связывания задано явно, а для другой движок использует значение по умолчанию (например, для --max-model-len, --block-size или --kv-cache-layout) либо выбирает значение автоматически (например, если для одной роли задано --dtype=auto, а для другой — --dtype=float16).\n\nРазвёртывание можно продолжить. В этих случаях явно задайте конкретное значение параметра для обеих ролей, чтобы GPUStack мог проверить настройки.',
   'models.pd.degraded.pairingTP':
     'Эффективная тензорная параллельность, пересчитанная по картам, которые участники действительно получили, нарушает направление, объявленное этим PD-рецептом: NIXL требует, чтобы Decode был не уже Prefill, Ascend Mooncake — чтобы Prefill был не уже Decode. На приёме это не поймать: у роли, которая не закрепляет карты и не задаёт --tensor-parallel-size, до размещения нет числа для проверки. Задайте --tensor-parallel-size в обеих ролях или выделите им количество GPU, допустимое рецептом.',
   'models.pd.admission.infeasible':
@@ -639,10 +727,10 @@ export default {
   'models.pd.ratio.waiting':
     'Соотношение {configured} (сейчас {current}, ожидается {role})',
   'models.instance.draining.tips':
-    'Масштабирование вниз. Экземпляр больше не принимает новые запросы и продолжает работать, пока Decode-узлы не дочитают его KV-кеш, после чего удаляется.',
+    'Остановка экземпляра. Запись сохраняется до остановки всех Workload.',
   'models.pd.group.restarting.brief': 'Перезапуск…',
   'models.pd.group.restarting.progress':
-    'Перезапуск группы: её участники были намеренно остановлены и сейчас пересоздаются, готово {ready}/{total}. Счётчики реплик занижены именно поэтому, а не из-за сбоя.',
+    'Ожидание остановки всех старых Workload перед пересозданием группы: готово {ready}/{total}.',
   'models.pd.group.restart.confirm':
     'Это изменение требует перезапуска всей группы PD: сначала останавливаются все {total} экземпляров, затем они пересоздаются с новой конфигурацией; в это время модель недоступна.',
   'models.pd.instance.stale':
@@ -675,6 +763,9 @@ export default {
     'Аргументы, с которыми запускается движок этой роли. Строки с замком внедряет GPUStack на основе режима PD; ваши собственные добавляются после них.',
   'models.form.roles.managed.env.tips':
     'Переменные окружения контейнера этой роли. Строки с замком внедряет GPUStack — это в основном адреса управляющего плана и сетевой интерфейс.',
+  'models.form.roles.env.mode': 'Режим переменных окружения роли',
+  'models.form.roles.env.merge': 'Наследовать и переопределять',
+  'models.form.roles.env.replace': 'Только переменные роли',
   'models.form.roles.managed.mounts.tips':
     'Пути с хоста, монтируемые в контейнер. Добавлять их может только GPUStack: это файлы хоста, нужные транспорту, которые среда выполнения ускорителя сама не подключает.',
   'models.form.roles.resources': 'Ресурсы',

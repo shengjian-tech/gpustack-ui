@@ -325,7 +325,8 @@ export const modelCategoriesMap = {
   speech_to_text: 'speech_to_text',
   embedding: 'embedding',
   reranker: 'reranker',
-  llm: 'llm'
+  llm: 'llm',
+  decision: 'decision'
 };
 
 export const categoryOptions = [
@@ -352,6 +353,10 @@ export const categoryOptions = [
   {
     label: 'Speech-to-Text',
     value: modelCategoriesMap.speech_to_text
+  },
+  {
+    label: 'Decision',
+    value: modelCategoriesMap.decision
   }
 ];
 
@@ -445,6 +450,7 @@ export const DO_NOT_TRIGGER_CHECK_COMPATIBILITY = [
   'extended_kv_cache.mode',
   'extended_kv_cache.cache_service_id',
   'extended_kv_cache.ram_size',
+  'extended_kv_cache.chunk_size',
   'speculative_config.enabled',
   'speculative_config.draft_model',
   'max_context_len',
@@ -569,6 +575,7 @@ export const catalogSourceTemplate = `# A YAML mapping with model_sets (and opti
 # model_sets:
 #   - name: Qwen3-0.6B
 #     description: Dense causal language model with a 128K context.
+#     # experimental: true  # Optional. Marks the catalog item as experimental.
 #     home: https://qwenlm.github.io
 #     # icon must be an absolute URL, a '/'-rooted path, or a raster data: URI
 #     icon: https://example.com/icons/qwen.png
@@ -755,6 +762,9 @@ export const OverrideGroupMap = {
   Scheduling: 'scheduling',
   Cache: 'cache'
 };
+
+// Form-only value; choosing it clears the role's persisted backend overrides.
+export const ROLE_BACKEND_INHERIT = '__inherit_deployment_backend__';
 
 export const OverrideGroupLabelMap = {
   [OverrideGroupMap.Backend]: 'models.form.roles.group.backend',

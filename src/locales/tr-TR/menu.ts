@@ -1,4 +1,7 @@
 export default {
+  'menu.resources.workerDetail': 'Worker details',
+  'menu.resources.gpuDetail': 'GPU details',
+  'menu.models.deploymentDetail': 'Model ayrıntıları',
   'menu.dashboard': 'Gösterge Paneli',
   'menu.playground': 'Deneme Alanı',
   'menu.playground.rerank': 'Yeniden Sıralama',
@@ -6,6 +9,7 @@ export default {
   'menu.playground.chat': 'Sohbet',
   'menu.playground.speech': 'Ses',
   'menu.playground.text2images': 'Görsel',
+  'menu.playground.decision': 'Karar',
   'menu.playground.video': 'Video',
   'menu.compare': 'Karşılaştır',
   'menu.models': 'Model Hizmetleri',

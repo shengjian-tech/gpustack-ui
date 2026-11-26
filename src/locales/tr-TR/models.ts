@@ -1,4 +1,28 @@
 export default {
+  'models.instance.workloads.state.pending': 'Bekliyor',
+  'models.instance.workloads.state.running': 'Çalışıyor',
+  'models.instance.workloads.state.stopped': 'Durduruldu',
+  'models.instance.workloads.state.failed': 'Başarısız',
+  'models.instance.workloads.state.unknown': 'Bilinmiyor',
+  'models.instance.workloads.localDPSize': 'Yerel DP sayısı: {count}',
+  'models.instance.workloads.logicalDPSize': 'Mantıksal DP sayısı: {count}',
+  'models.instance.workloads.apiReady': 'API hazır',
+  'models.instance.workloads.apiNotReady': 'API hazır değil',
+  'models.instance.workloads.apiUnknown': 'API hazırlık durumu bilinmiyor',
+  'models.instance.workloads': 'Workload / rank',
+  'models.instance.workloads.pending': 'Workload kaydı bekleniyor',
+  'models.instance.monitor.rank': 'DP {rank} izle',
+  'models.instance.monitor.engine': 'Paylaşılan Engine izle',
+  'models.instance.monitor.smg': 'SMG izle (attempt {attempt})',
+  'models.instance.monitor.logicalDP': 'Mantıksal DP izle',
+  'models.instance.monitor.logicalRank':
+    'Mantıksal DP {rank} · paylaşılan Engine',
+  'models.instance.monitor.logicalHint':
+    'Mantıksal DP, paylaşılan Engine üzerinde filtre uygular. Yerel dp_rank içermeyen metrikler No data gösterebilir.',
+  'models.instance.monitor.target': 'Worker {worker} üzerindeki R{run} izle',
+  'models.form.external.conflict':
+    'Yalnızca bir veri paralel yük dengeleme modu etkinleştirilebilir.',
+
   'models.scaling.paused': 'Duraklatıldı',
   'models.scaling.waiting': 'Zamanlama bekleniyor',
   'models.scaling.resume': 'Zamanlamayı Sürdür',
@@ -297,6 +321,7 @@ export default {
   'models.table.nouserFound': 'Kullanıcı bulunamadı',
   'models.form.performance': 'Performans',
   'models.form.gpus.notfound': 'GPU bulunamadı',
+  'models.form.gpus.loadFailed': 'GPU listesi yüklenemedi.',
   'models.form.extendedkvcache': 'Genişletilmiş KV Önbelleğini Etkinleştir',
   'models.form.chunkSize': 'Önbellek Parça Boyutu',
   'models.form.maxCPUSize': 'Maksimum CPU Önbellek Boyutu (GiB)',
@@ -437,6 +462,8 @@ export default {
     "Yerel yol (örn., /path/to/model) girebilir veya Hugging Face ya da ModelScope'dan bir model seçebilirsiniz (örn., Tengyunw/qwen3_8b_eagle3). Sistem birincil model kaynağına göre otomatik eşleme yapar.",
   'models.form.quantization': 'Niceleme',
   'models.form.backend.custom': 'Kullanıcı tanımlı',
+  'models.form.rules.nameWithRoute':
+    'Model rotası etkinken ad bir harfle başlamalıdır. En fazla 63 karakter olabilir; yalnızca harf, rakam, nokta (.), alt çizgi (_) ve tire (-) içerebilir; harf veya rakamla bitmelidir.',
   'models.form.rules.name':
     'En fazla 63 karakter; yalnızca harf, rakam, nokta (.), alt çizgi (_) ve tire (-); alfanümerik karakterle başlamalı ve bitmelidir.',
   'models.catalog.button.explore': 'Daha Fazla Model Keşfet',
@@ -444,7 +471,8 @@ export default {
   'models.form.gpuPerReplica.tips': 'Özel bir sayı girin',
   'models.form.generic_proxy': "Genel Proxy'yi Etkinleştir",
   'models.form.enableModelRoute': 'Model Yönlendirmesini Etkinleştir',
-  'models.form.enableModelRoute.tips': 'Model Yönlendirmesini Etkinleştir',
+  'models.form.enableModelRoute.tips':
+    'Dağıtımla aynı ada sahip bir model rotası oluşturur. Dağıtım adı bir harfle başlamalıdır.',
   'models.form.generic_proxy.tips':
     'Genel proxy etkinleştirildikten sonra OpenAI API standardına uymayan URI yollarına erişebilirsiniz.',
   'models.form.generic_proxy.button': 'Genel Proxy',
@@ -549,6 +577,7 @@ export default {
   'models.form.roles.router': 'Router',
   'models.form.roles.override': 'Özel',
   'models.form.roles.inherited': 'Devralınan',
+  'models.form.roles.backend.inherit': 'Dağıtım ayarlarını devral',
   'models.form.roles.group.backend': 'Motor ve imaj',
   'models.form.roles.group.parameters': 'Parametreler ve ortam değişkenleri',
   'models.form.roles.group.scheduling': 'Kaynaklar ve zamanlama',
@@ -560,6 +589,65 @@ export default {
   'models.form.roles.group.settings': 'Grup ayarları',
   'models.form.roles.group.settings.tips': 'Tüm rollere uygulanır',
   'models.form.roles.replicas': 'Replikalar',
+  'models.form.roles.router.command.auto.placeholder':
+    'Boş bırakıldığında arka uç veya PD şeması komutu kullanılır',
+  'models.form.roles.router.command.custom.placeholder':
+    'Tam Router komutu girin veya arka uç tanımını kullanın',
+  'models.form.roles.router.command.managed.tips':
+    'Boş bırakıldığında belirtilen kaynak kullanılır. Tam komut arka uç entrypoint değerini geçersiz kılar.',
+  'models.form.roles.router.command.custom.tips':
+    'Tam komut girin veya seçilen arka ucun komutunu kullanın.',
+  'models.form.roles.router.command.manual.tips':
+    'Arka uç veya PD şeması komut sağlamıyorsa tam Router komutu girin.',
+  'models.form.roles.router.command.source.role':
+    'Komut kaynağı: bu Router için girilen komut',
+  'models.form.roles.router.command.source.backend_version':
+    'Komut kaynağı: {backend} · {version} sürüm komutu',
+  'models.form.roles.router.command.source.backend_default':
+    'Komut kaynağı: {backend} varsayılan komutu',
+  'models.form.roles.router.command.source.recipe':
+    'Komut kaynağı: PD şeması; üst çıkarım komutu devralınmaz',
+  'models.form.roles.router.command.source.missing':
+    'Router komutu yok. Bir komut girin veya komut tanımlı bir arka uç seçin.',
+  'models.form.roles.router.command.priority':
+    'Öncelik: rol → arka uç sürümü → arka uç varsayılanı → PD şeması. Üst çıkarım komutu devralınmaz.',
+  'models.form.roles.router.command.help': 'Şablon açıklamaları ve örnekler',
+  'models.form.roles.router.command.title': 'Router komut şablonları',
+  'models.form.roles.router.command.examples': 'Komut örnekleri',
+  'models.form.roles.router.command.variables': 'Değişken açıklamaları',
+  'models.form.roles.router.command.copy': 'Örneği kopyala',
+  'models.form.roles.router.command.example.current':
+    'Seçili PD modunun başlatma komutu',
+  'models.form.roles.router.command.example.generic':
+    'Uç noktaları tek tek geçirme',
+  'models.form.roles.router.command.example.join':
+    'Virgülle ayrılmış uç nokta listeleri',
+  'models.form.roles.router.command.example.note':
+    'Örneğin tamamını çalıştırma komutuna kopyalayın. P/D adresleri motorlar hazır olduktan sonra doldurulur.',
+  'models.form.roles.router.command.example.generic.note':
+    'Özel CLI sözdizimi örneğidir. your-router ve bayrakları imajınızın gerçek programı ve argümanlarıyla değiştirin.',
+  'models.form.roles.router.command.vars.workerIp':
+    'Bu Router’ı çalıştıran Worker’ın IP adresi.',
+  'models.form.roles.router.command.vars.port':
+    'Bu Router’a ayrılan servis portu. Servis bu portu dinlemelidir.',
+  'models.form.roles.router.command.vars.ports':
+    'Router’ın adlandırılmış portu. Prometheus yalnızca seçili PD modu port ayırıyorsa kullanılabilir.',
+  'models.form.roles.router.command.vars.peers':
+    'Birden çok örnek dahil geçerli grubun hazır uç noktaları. Listeyi for ile gezin; for içindeki liste adını ayrıca çıktı parantezlerine almayın.',
+  'models.form.roles.router.command.vars.peerUrl':
+    'Döngüdeki geçerli uç noktanın HTTP URL adresi. decode döngüsünde d.url kullanın.',
+  'models.form.roles.router.command.vars.peerAddress':
+    'Döngüdeki geçerli uç noktanın IP adresi ve servis portu.',
+  'models.form.roles.router.command.vars.peerPorts':
+    'Uç noktanın adlandırılmış portu. bootstrap yalnızca seçili PD modu tarafından ayrıldığında kullanılabilir.',
+  'models.form.roles.router.command.vars.urls':
+    'URL dizesi listeleri. Önce join uygulayın, sonra ifadenin tamamını çıktı parantezlerine alın. Ham liste doğrudan yazdırılamaz.',
+  'models.form.roles.router.command.vars.modelName':
+    'Dağıtımın hizmet verirken kullandığı model adı.',
+  'models.form.roles.router.command.syntax':
+    'Değişkenler, tek seviyeli for döngüleri ve join desteklenir. Bilinmeyen adlar reddedilir; eksik çalışma zamanı değerleri başlatmayı durdurur.',
+  'models.form.roles.router.command.membership':
+    'P/D uç noktalarını kullanan komutlar üyeler değiştiğinde yeniden açılır ve Router yeniden başlar. Sabit adresler elle güncellenmelidir.',
   'models.form.roles.router.routeArgs': 'Yönlendirme argümanları',
   'models.form.roles.router.routeArgs.tips':
     'Router sürecinin başlatıldığı komut satırı argümanları. Kilitli satırları GPUStack, grubun yerleştiği yere göre üretir ve düzenlenemez.',
@@ -625,7 +713,7 @@ export default {
   'models.pd.degraded.engineVersion':
     'Sabitlenen motor sürümü, seçilen PD reçetesinin desteklediğini bildirdiği aralığın altında. Buna izin verilir — kendiniz derlediğiniz bir imaj özel bir sürüm numarası taşıyabilir — ancak reçetenin varsaydığı davranış eksik olabilir: örneğin 0.5.7 altındaki SGLang sürümlerinde, ölçek küçültmeyle çıkarılan bir üyenin kaydı silinemez ve trafik almayı sürdürür.',
   'models.pd.degraded.pairingUnverified':
-    'Eşleştirme parametresi rollerden yalnızca birinde açıkça belirtilmiş, diğerinde motorun varsayılanına bırakılmış; bu yüzden GPUStack ikisinin uyuştuğunu doğrulayamadı — tipik olarak --max-model-len, --block-size, --kv-cache-layout ya da bir tarafta auto, diğerinde belirli bir dtype. Bu, eşleştirmenin yanlış olduğu anlamına gelmez; yalnızca doğrulanmadığı anlamına gelir. Doğrulanması için parametreyi iki rolde de yazın.',
+    'GPUStack, Prefill ve Decode rollerinin bazı ayarlarının eşleştirme gereksinimlerini karşılayıp karşılamadığını doğrulayamadı. Bu durum genellikle rollerden birinde bir eşleştirme parametresinin değeri açıkça belirtilirken diğerinde motorun varsayılan değeri kullanıldığında (örneğin --max-model-len, --block-size veya --kv-cache-layout için) ya da değeri motor otomatik olarak seçtiğinde (örneğin bir rolde --dtype=auto, diğerinde --dtype=float16 olduğunda) görülür.\n\nDağıtıma devam edilebilir. Bu durumlarda GPUStack’in doğrulama yapabilmesi için ilgili parametreye her iki rolde de açıkça belirli bir değer atayın.',
   'models.pd.degraded.pairingTP':
     'Üyelerin gerçekte aldığı kartlardan yeniden hesaplanan etkin tensör paralelliği, bu PD reçetesinin bildirdiği yönü ihlal ediyor: NIXL, decode’un prefill’den dar olmamasını; Ascend Mooncake ise prefill’in decode’dan dar olmamasını gerektirir. Kart sabitlemeyen ve --tensor-parallel-size yazmayan bir rolün yerleşimden önce denetlenecek bir sayısı olmadığı için bu, kabul aşamasında yakalanamaz. --tensor-parallel-size değerini iki rolde de ayarlayın veya reçetenin izin verdiği GPU sayılarını verin.',
   'models.pd.admission.infeasible':
@@ -633,10 +721,10 @@ export default {
   'models.pd.ratio.waiting':
     'Oran {configured} (şu an {current}, {role} bekleniyor)',
   'models.instance.draining.tips':
-    'Ölçek küçültüldü. Yeni istek almıyor; KV önbelleğini hâlâ çeken decode örnekleri bitene kadar çalışmaya devam ediyor, ardından siliniyor.',
+    'Örnek durduruluyor. Tüm Workload görevleri durana kadar kayıt korunur.',
   'models.pd.group.restarting.brief': 'Yeniden başlatılıyor…',
   'models.pd.group.restarting.progress':
-    'Grup yeniden başlatılıyor: üyeleri bilerek durduruldu ve yeniden oluşturuluyor, şu ana kadar {ready}/{total} hazır. Kopya sayılarının düşük görünmesi bu yüzdendir, grup arızalandığı için değil.',
+    'Tüm eski Workload görevleri durduktan sonra grup yeniden oluşturulacak: {ready}/{total} hazır.',
   'models.pd.group.restart.confirm':
     'Bu değişiklik tüm PD grubunun yeniden başlatılmasını gerektirir: önce {total} örneğin tümü durdurulur, sonra yeni yapılandırmayla yeniden oluşturulur; bu sürede model kullanılamaz.',
   'models.pd.instance.stale':
@@ -669,6 +757,9 @@ export default {
     'Bu rolün motorunun başlatıldığı argümanlar. Kilitli olanları GPUStack, PD moduna göre ekler; sizinkiler bunların ardına eklenir.',
   'models.form.roles.managed.env.tips':
     'Bu rolün kapsayıcısına ayarlanan ortam değişkenleri. Kilitli olanları GPUStack ekler; çoğu denetim düzlemi adresleri ve kullanılacak ağ arayüzüdür.',
+  'models.form.roles.env.mode': 'Rol ortam değişkeni modu',
+  'models.form.roles.env.merge': 'Devral ve geçersiz kıl',
+  'models.form.roles.env.replace': 'Yalnızca rol değişkenlerini kullan',
   'models.form.roles.managed.mounts.tips':
     'Ana makineden kapsayıcıya bağlanan yollar. Yalnızca GPUStack ekleyebilir: bunlar aktarımın okuması gereken, hızlandırıcı çalışma zamanının kendiliğinden getirmediği ana makine dosyalarıdır.',
   'models.form.roles.resources': 'Kaynaklar',

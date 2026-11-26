@@ -47,7 +47,14 @@ export const benchmarkValidationGroups = {
     'prefix_buckets'
   ],
   slo: ['slo_targets'],
-  load: ['stages']
+  load: [
+    'lower_bound',
+    'upper_bound',
+    'stages',
+    'request_rate',
+    'total_requests',
+    'max_seconds'
+  ]
 };
 
 export const ProfileLabelMap = {
@@ -210,13 +217,6 @@ export const loadAxisTitleId = (d?: {
     ? 'benchmark.detail.chart.axis.load.concurrency'
     : 'benchmark.detail.chart.axis.load.rate';
 
-// Concurrency is an integer (# of concurrent requests); request rate is a
-// continuous req/s frequency, so show it with one decimal.
-export const loadValueDecimals = (d?: {
-  load_type?: string;
-  stages?: unknown[] | null;
-}): number => (loadAxisLabelId(d) === 'benchmark.form.concurrency' ? 0 : 1);
-
 // Auto-generate a benchmark name: {model}-{profile}-{MMdd-HHmm}-{3 random}.
 // Slugged + length-bounded so it always satisfies the name pattern
 // (^[A-Za-z0-9][A-Za-z0-9._-]{0,61}[A-Za-z0-9]$).
@@ -243,6 +243,7 @@ export const genBenchmarkName = (model?: string, profile?: string): string => {
 // Map backend validity warning `code` -> i18n key (backend emits codes + params;
 // the UI localizes them). Used by the detail banner and the list Coverage column.
 export const VALIDITY_MESSAGE_KEY: Record<string, string> = {
+  throughput_decline: 'benchmark.detail.validity.throughputDecline',
   slo_never_met: 'benchmark.detail.validity.sloNeverMet',
   slo_not_binding: 'benchmark.detail.validity.sloNotBinding',
   not_saturated: 'benchmark.detail.validity.notSaturated',
@@ -261,6 +262,9 @@ export const VALIDITY_MESSAGE_KEY: Record<string, string> = {
 // Absent for stage / legacy runs and for rows measured before the runner started
 // reporting it — render nothing rather than "unknown".
 export const STOP_REASON_LABEL: Record<string, string> = {
+  throughput_gain_converged:
+    'benchmark.detail.stopReason.throughputGainConverged',
+  throughput_decline: 'benchmark.detail.stopReason.throughputDecline',
   capacity_plateau: 'benchmark.detail.stopReason.capacityPlateau',
   upper_bound: 'benchmark.detail.stopReason.upperBound',
   budget_points: 'benchmark.detail.stopReason.budgetPoints',

@@ -1,4 +1,27 @@
 export default {
+  'models.instance.workloads.state.pending': '待機中',
+  'models.instance.workloads.state.running': '実行中',
+  'models.instance.workloads.state.stopped': '停止済み',
+  'models.instance.workloads.state.failed': '失敗',
+  'models.instance.workloads.state.unknown': '不明',
+  'models.instance.workloads.localDPSize': 'ローカル DP 数：{count}',
+  'models.instance.workloads.logicalDPSize': '論理 DP 数：{count}',
+  'models.instance.workloads.apiReady': 'API 準備完了',
+  'models.instance.workloads.apiNotReady': 'API 未準備',
+  'models.instance.workloads.apiUnknown': 'API の準備状態は不明',
+  'models.instance.workloads': 'Workload / rank',
+  'models.instance.workloads.pending': 'Workload の登録待ち',
+  'models.instance.monitor.rank': 'DP {rank} の監視',
+  'models.instance.monitor.engine': '共有 Engine の監視',
+  'models.instance.monitor.smg': 'SMG の監視（attempt {attempt}）',
+  'models.instance.monitor.logicalDP': '論理 DP の監視',
+  'models.instance.monitor.logicalRank': '論理 DP {rank} · 共有 Engine',
+  'models.instance.monitor.logicalHint':
+    '論理 DP は共有 Engine を絞り込みます。ネイティブ dp_rank を持たない指標は No data になる場合があります。',
+  'models.instance.monitor.target': 'Worker {worker} の R{run} を監視',
+  'models.form.external.conflict':
+    'データ並列の負荷分散モードは1つだけ有効にできます。',
+
   'models.scaling.paused': '一時停止中',
   'models.scaling.waiting': 'スケジュール待機中',
   'models.scaling.resume': 'スケジュールを再開',
@@ -301,6 +324,7 @@ export default {
   'models.table.nouserFound': 'ユーザーが見つかりません',
   'models.form.performance': 'パフォーマンス',
   'models.form.gpus.notfound': 'GPU が見つかりません',
+  'models.form.gpus.loadFailed': 'GPU の一覧を読み込めませんでした。',
   'models.form.extendedkvcache': '拡張 KV キャッシュを有効化',
   'models.form.chunkSize': 'キャッシュチャンクのサイズ',
   'models.form.maxCPUSize': 'CPU キャッシュの最大サイズ（GiB）',
@@ -443,6 +467,8 @@ export default {
     'ローカルパス（例：/path/to/model）を入力するか、Hugging Face または ModelScope のモデル（例：Tengyunw/qwen3_8b_eagle3）を選択できます。システムはメインモデルのソースに基づいて自動的に照合します。',
   'models.form.quantization': '量子化',
   'models.form.backend.custom': 'ユーザー定義',
+  'models.form.rules.nameWithRoute':
+    'モデルルートを有効にする場合、名前は英字で始める必要があります。63文字以内で、英数字、ドット（.）、アンダースコア（_）、ハイフン（-）のみ使用でき、末尾は英数字にしてください。',
   'models.form.rules.name':
     '63 文字以内で、英字、数字、ドット (.)、アンダースコア (_)、ハイフン (-) のみ使用できます。先頭と末尾は英数字にしてください。',
   'models.catalog.button.explore': 'さらにモデルを探す',
@@ -450,7 +476,8 @@ export default {
   'models.form.gpuPerReplica.tips': '任意の数値を入力してください',
   'models.form.generic_proxy': '汎用プロキシを有効にする',
   'models.form.enableModelRoute': 'モデルルートを有効にする',
-  'models.form.enableModelRoute.tips': 'モデルルートを有効にする',
+  'models.form.enableModelRoute.tips':
+    'デプロイメントと同じ名前のモデルルートを作成します。デプロイメント名は英字で始める必要があります。',
   'models.form.generic_proxy.tips':
     '汎用プロキシを有効にすると、OpenAI API 標準に準拠しない URI パスにアクセスできます。',
   'models.form.generic_proxy.button': '汎用プロキシ',
@@ -556,6 +583,7 @@ export default {
   'models.form.roles.router': 'ルーター',
   'models.form.roles.override': 'カスタム',
   'models.form.roles.inherited': '継承',
+  'models.form.roles.backend.inherit': 'デプロイ設定を継承',
   'models.form.roles.group.backend': 'エンジンとイメージ',
   'models.form.roles.group.parameters': 'エンジンパラメータと環境変数',
   'models.form.roles.group.scheduling': 'リソースとスケジューリング',
@@ -567,6 +595,63 @@ export default {
   'models.form.roles.group.settings': 'グループ設定',
   'models.form.roles.group.settings.tips': 'すべてのロールに適用',
   'models.form.roles.replicas': 'レプリカ数',
+  'models.form.roles.router.command.auto.placeholder':
+    '空欄で選択したバックエンドまたは PD 方式のコマンドを使用',
+  'models.form.roles.router.command.custom.placeholder':
+    '完全な Router コマンドを入力、またはバックエンド定義を使用',
+  'models.form.roles.router.command.managed.tips':
+    '空欄では表示された取得元を使用します。完全なコマンドを入力するとバックエンドの entrypoint を上書きします。',
+  'models.form.roles.router.command.custom.tips':
+    '完全なコマンドを入力するか、選択したバックエンドのコマンドを使用してください。',
+  'models.form.roles.router.command.manual.tips':
+    'バックエンドまたは PD 方式がコマンドを提供しない場合、完全な Router コマンドを入力してください。',
+  'models.form.roles.router.command.source.role':
+    'コマンドの取得元：この Router に入力したコマンド',
+  'models.form.roles.router.command.source.backend_version':
+    'コマンドの取得元：{backend} · {version} のバージョン設定',
+  'models.form.roles.router.command.source.backend_default':
+    'コマンドの取得元：{backend} のデフォルトコマンド',
+  'models.form.roles.router.command.source.recipe':
+    'コマンドの取得元：PD 方式。親の推論コマンドは継承しません',
+  'models.form.roles.router.command.source.missing':
+    'Router コマンドがありません。入力するか、コマンドを定義したバックエンドを選択してください。',
+  'models.form.roles.router.command.priority':
+    '優先順位：ロール → バックエンドのバージョン → バックエンドのデフォルト → PD 方式。親の推論コマンドは継承しません。',
+  'models.form.roles.router.command.help': 'テンプレートの説明と例',
+  'models.form.roles.router.command.title': 'Router コマンドテンプレート',
+  'models.form.roles.router.command.examples': 'コマンド例',
+  'models.form.roles.router.command.variables': '変数の説明',
+  'models.form.roles.router.command.copy': '例をコピー',
+  'models.form.roles.router.command.example.current':
+    '選択した PD モードの起動コマンド',
+  'models.form.roles.router.command.example.generic': '接続先を個別に渡す',
+  'models.form.roles.router.command.example.join': 'カンマ区切りの接続先リスト',
+  'models.form.roles.router.command.example.note':
+    '例全体を実行コマンドにコピーしてください。P/D のアドレスはエンジンの準備後に自動で埋め込まれます。',
+  'models.form.roles.router.command.example.generic.note':
+    '独自 CLI の構文例です。your-router とフラグはイメージ内の実行ファイルと引数に置き換えてください。',
+  'models.form.roles.router.command.vars.workerIp':
+    'この Router を実行する Worker の IP アドレス。',
+  'models.form.roles.router.command.vars.port':
+    'この Router に割り当てられたサービスポート。このポートで待ち受けてください。',
+  'models.form.roles.router.command.vars.ports':
+    'Router の名前付きポート。Prometheus は選択した PD モードが割り当てた場合のみ利用できます。',
+  'models.form.roles.router.command.vars.peers':
+    '複数インスタンスを含む、現在のグループの準備済みエンドポイントのリスト。for で反復し、for 文中のリスト名を出力用の括弧で囲まないでください。',
+  'models.form.roles.router.command.vars.peerUrl':
+    'ループ中のエンドポイントの HTTP URL。decode のループでは d.url を使用します。',
+  'models.form.roles.router.command.vars.peerAddress':
+    'ループ中のエンドポイントの IP アドレスとサービスポート。',
+  'models.form.roles.router.command.vars.peerPorts':
+    'エンドポイントの名前付きポート。bootstrap は選択した PD モードで割り当てられた場合のみ利用できます。',
+  'models.form.roles.router.command.vars.urls':
+    'URL 文字列のリスト。join を適用し、式全体を出力用の括弧で囲みます。リストを直接出力することはできません。',
+  'models.form.roles.router.command.vars.modelName':
+    'デプロイが公開するモデル名。',
+  'models.form.roles.router.command.syntax':
+    '変数、単一階層の for ループ、join に対応します。不明な変数は拒否され、実行時の値が不足すると起動できません。',
+  'models.form.roles.router.command.membership':
+    'P/D の接続先を参照するコマンドは、メンバー変更時に再展開して Router を再起動します。静的アドレスは手動で更新してください。',
   'models.form.roles.router.routeArgs': 'ルーティング引数',
   'models.form.roles.router.routeArgs.tips':
     'ルータープロセスの起動コマンドラインです。ロックされた行は、グループの配置先に基づいて GPUStack が生成するため、編集できません。',
@@ -632,7 +717,7 @@ export default {
   'models.pd.degraded.engineVersion':
     '固定されているエンジンバージョンが、選択した PD レシピが対応を宣言する範囲を下回っています。これは許容されます —— 自前でビルドしたイメージが独自のバージョン番号を持つことがあります —— が、レシピが前提とする動作が存在しない可能性があります。たとえば SGLang 0.5.7 未満では、縮退で外されたメンバーを登録解除できず、トラフィックを受け取り続けます。',
   'models.pd.degraded.pairingUnverified':
-    'ペアリング要素が一方のロールだけで明示され、もう一方はエンジンの既定値に委ねられているため、両者が一致するか検証できませんでした —— 典型的には --max-model-len、--block-size、--kv-cache-layout、または片側が auto でもう片側が具体的な dtype の場合です。ペアリングが誤っているという意味ではなく、検証されていないという意味です。両方のロールに明記すると検証されます。',
+    'GPUStack は、Prefill と Decode の一部の設定がペアリング要件を満たしているか確認できませんでした。よくあるのは、一方のロールでペアリングパラメーターの値を明示的に指定し、もう一方ではエンジンの既定値を使用する場合（--max-model-len、--block-size、--kv-cache-layout など）や、値の選択をエンジンに任せる場合（例として、一方で --dtype=auto、もう一方で --dtype=float16 を指定）です。\n\nデプロイは続行できます。上記の場合は、GPUStack が検証できるように、両方のロールで該当パラメーターに具体的な値を明示的に設定してください。',
   'models.pd.degraded.pairingTP':
     'メンバーが実際に取得したカードから再計算した実効テンソル並列度が、この PD レシピの宣言する方向に反しています：NIXL は Decode が Prefill 以上、Ascend Mooncake は Prefill が Decode 以上である必要があります。カードを固定せず --tensor-parallel-size も書かないロールは配置されるまで検査できる数値を持たないため、受け入れ時には検出できません。両方のロールに --tensor-parallel-size を設定するか、レシピが許す枚数を割り当ててください。',
   'models.pd.admission.infeasible':
@@ -640,10 +725,10 @@ export default {
   'models.pd.ratio.waiting':
     '配分 {configured}（現在 {current}、{role} を待機中）',
   'models.instance.draining.tips':
-    'スケールインされました。新しいリクエストは受け付けず、KV キャッシュを取得中の Decode が完了するまで稼働を続けたあと削除されます。',
+    'インスタンスを停止中です。すべての Workload が停止するまで保持されます。',
   'models.pd.group.restarting.brief': '再起動中…',
   'models.pd.group.restarting.progress':
-    'グループを再起動中：メンバーは意図的に停止され、再作成されています（現在 {ready}/{total} が準備完了）。レプリカ数が少なく見えるのはそのためで、障害が起きたからではありません。',
+    'すべての旧 Workload の停止後にグループを再構築します。準備完了: {ready}/{total}。',
   'models.pd.group.restart.confirm':
     'この変更には PD グループ全体の再起動が必要です：まず {total} 個すべてのインスタンスを停止し、新しい設定で再作成します。その間モデルは利用できません。',
   'models.pd.instance.stale':
@@ -676,6 +761,9 @@ export default {
     'このロールのエンジンに渡される引数です。鍵付きは PD モードに基づいて GPUStack が注入し、自分で追加したものはその後ろに続きます。',
   'models.form.roles.managed.env.tips':
     'このロールのコンテナに設定される環境変数です。鍵付きは GPUStack が注入するもので、多くは制御プレーンのアドレスと NIC です。',
+  'models.form.roles.env.mode': 'ロールの環境変数モード',
+  'models.form.roles.env.merge': '継承して上書き',
+  'models.form.roles.env.replace': 'ロールの変数のみを使用',
   'models.form.roles.managed.mounts.tips':
     'ホストからコンテナにバインドマウントされるパスです。追加できるのは GPUStack だけです。転送方式が読む必要のあるホストファイルで、アクセラレータランタイムは自動では取り込みません。',
   'models.form.roles.resources': 'リソース',

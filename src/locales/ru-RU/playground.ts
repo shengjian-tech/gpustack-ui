@@ -1,4 +1,8 @@
 export default {
+  'playground.image.compare.invalidParameters':
+    'Проверьте параметры: {fields}.',
+  'playground.image.compare.applyFailed':
+    'Не удалось применить параметры к моделям: {models}.',
   'playground.system.tips': 'Введите системные инструкции здесь',
   'playground.title': 'Песочница',
   'playground.system': 'Система',
@@ -179,5 +183,44 @@ export default {
     'Использовать только эмбеддинг голоса (без ICL)',
   'playground.params.streamMode': 'Включить потоковую передачу',
   'playground.speech.rules.refAudio':
-    'Необходимо задать расшифровку эталонного аудио или эмбеддинг голоса.'
+    'Необходимо задать расшифровку эталонного аудио или эмбеддинг голоса.',
+  'playground.decision.state': 'Состояние',
+  'playground.decision.state.tooltip':
+    'Обычный текст или объект/массив JSON (например, сообщения чата), описывающий ситуацию для принятия решения.',
+  'playground.decision.state.invalidJson': 'Неверный JSON: {message}',
+  'playground.decision.state.required': 'Укажите состояние.',
+  'playground.decision.run.noModel': 'Выберите модель для запуска.',
+  'playground.decision.run': 'Запустить решение',
+  'playground.decision.run.scope':
+    'Используются текущее состояние и все вопросы.',
+  'playground.decision.answers.expand': 'Развернуть ответы',
+  'playground.decision.answers.collapse': 'Свернуть ответы',
+  'playground.decision.answers.resize': 'Изменить высоту панели ответов',
+  'playground.decision.answers.resize.tooltip':
+    'Перетащите или используйте клавиши со стрелками для изменения высоты.',
+  'playground.decision.questions': 'Вопросы',
+  'playground.decision.questions.type.choice': 'Выбор',
+  'playground.decision.questions.type.score': 'Оценка',
+  'playground.decision.questions.type.noul': 'Да/нет',
+  'playground.decision.questions.format': 'Форматировать',
+  'playground.decision.questions.invalidJson': 'Неверный JSON: {message}',
+  'playground.decision.questions.notObject':
+    'Вопросы должны быть JSON-объектом.',
+  'playground.decision.answers': 'Ответы',
+  'playground.decision.answers.placeholder':
+    'Запустите решение, чтобы увидеть результаты.',
+  'playground.decision.answers.empty': 'Ответ не содержит решений.',
+  'playground.decision.answer.choice': 'Выбор',
+  'playground.decision.answer.score': 'Оценка',
+  'playground.decision.answer.confidence': 'Уверенность',
+  'playground.decision.images.upload': 'Изображение',
+  'playground.decision.images.copyPlaceholder': 'Копировать плейсхолдер',
+  'playground.decision.images.notReferenced': 'Не используется',
+  'playground.decision.assets': 'Ассеты',
+  'playground.decision.assets.tooltip':
+    'Изображения, отправляемые в виде карты assets. Ссылайтесь на них по плейсхолдеру (например, img-1) в любой строке state или questions (инструкции, критерии).',
+  'playground.decision.assets.empty':
+    'Нет ассетов. Загрузите изображение, чтобы ссылаться на него как img-N.',
+  'playground.decision.assets.deletedStillReferenced':
+    'Удалено из Assets, но в Questions всё ещё есть ссылки на {placeholders}. При необходимости скорректируйте вопросы.'
 };

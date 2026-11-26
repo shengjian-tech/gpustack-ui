@@ -31,6 +31,7 @@ import React, {
   useRef,
   useState
 } from 'react';
+import styled from 'styled-components';
 import {
   MODELS_API,
   createModel,
@@ -71,7 +72,6 @@ import RevisionHistoryDrawer from './deployment/revisions/revision-history-drawe
 import UpdateModelModal from './deployment/update-modal';
 import Instances from './instance/instances';
 import ViewLogsModal from './view-logs-modal';
-import styled from 'styled-components';
 
 const Wrapper = styled.div`
   .ant-pro-page-container {
@@ -79,10 +79,11 @@ const Wrapper = styled.div`
     border-radius: 10px;
     min-height: 600px;
     max-width: 1400px;
-    margin:30px auto;
+    margin: 30px auto;
   }
-  .page-tools,.seal-table-container {
-    padding:0 30px
+  .page-tools,
+  .seal-table-container {
+    padding: 0 30px;
   }
 `;
 interface ModelsProps {
@@ -422,8 +423,18 @@ const Models: React.FC<ModelsProps> = ({
         operation: 'common.delete.single.confirm',
         name: row.name,
         async onOk() {
-          await deleteModelInstance(row.id);
-          onDeleteInstanceFromCache?.(row.id);
+          try {
+            await deleteModelInstance(row.id);
+          } catch (error: any) {
+            if (!error?.response?.status) {
+              message.error(
+                error?.message ||
+                  intl.formatMessage({ id: 'common.delete.fail' })
+              );
+            }
+            throw error;
+          }
+          if (!row.group_id) onDeleteInstanceFromCache?.(row.id);
         }
       });
     } catch (error: any) {
@@ -696,7 +707,7 @@ const Models: React.FC<ModelsProps> = ({
         alignItems: 'flex-start'
       }}
     >
-      <div style={{ flex: 1, padding: '24px' }}>
+      <div style={{ flex: 1, minWidth: 0, padding: '24px' }}>
         <PageTools
           marginTop={0}
           marginBottom={16}
@@ -747,6 +758,7 @@ const Models: React.FC<ModelsProps> = ({
         ></PageTools>
         <SealTable
           columns={columns}
+          scroll={{ x: true }}
           emptyMinHeight="calc(100vh - 300px)"
           sortDirections={TABLE_SORT_DIRECTIONS}
           dataSource={dataSource}

@@ -1,4 +1,8 @@
 export default {
+  'playground.image.compare.invalidParameters':
+    'Check these parameters: {fields}.',
+  'playground.image.compare.applyFailed':
+    'Could not apply parameters to these models: {models}.',
   'playground.system.tips': 'Type system instructions here',
   'playground.title': 'Playground',
   'playground.system': 'System',
@@ -180,5 +184,42 @@ export default {
     'Use Speaker Embedding Only (no ICL)',
   'playground.params.streamMode': 'Enable Streaming',
   'playground.speech.rules.refAudio':
-    'Either the reference audio transcript or speaker embedding must be set.'
+    'Either the reference audio transcript or speaker embedding must be set.',
+  'playground.decision.state': 'State',
+  'playground.decision.state.tooltip':
+    'Plain text, or a JSON object/array (e.g. chat messages) describing the situation the decision is made against.',
+  'playground.decision.state.invalidJson': 'Invalid JSON: {message}',
+  'playground.decision.state.required': 'The state is required.',
+  'playground.decision.run.noModel': 'Select a model to run.',
+  'playground.decision.run': 'Run decision',
+  'playground.decision.run.scope':
+    'Run with the current state and all questions.',
+  'playground.decision.answers.expand': 'Expand answers',
+  'playground.decision.answers.collapse': 'Collapse answers',
+  'playground.decision.answers.resize': 'Resize the answers panel',
+  'playground.decision.answers.resize.tooltip':
+    'Drag or use arrow keys to resize.',
+  'playground.decision.questions': 'Questions',
+  'playground.decision.questions.type.choice': 'Choice',
+  'playground.decision.questions.type.score': 'Score',
+  'playground.decision.questions.type.noul': 'Yes/No',
+  'playground.decision.questions.format': 'Format',
+  'playground.decision.questions.invalidJson': 'Invalid JSON: {message}',
+  'playground.decision.questions.notObject': 'Questions must be a JSON object.',
+  'playground.decision.answers': 'Answers',
+  'playground.decision.answers.placeholder': 'Run to see the decision results.',
+  'playground.decision.answers.empty': 'The response contained no answers.',
+  'playground.decision.answer.choice': 'Choice',
+  'playground.decision.answer.score': 'Score',
+  'playground.decision.answer.confidence': 'Confidence',
+  'playground.decision.images.upload': 'Image',
+  'playground.decision.images.copyPlaceholder': 'Copy placeholder',
+  'playground.decision.images.notReferenced': 'Not referenced',
+  'playground.decision.assets': 'Assets',
+  'playground.decision.assets.tooltip':
+    'Images sent as the assets map. Reference one by its placeholder (e.g. img-1) inside any string of the state or the questions (instructions, criteria).',
+  'playground.decision.assets.empty':
+    'No assets. Upload an image to reference it as img-N.',
+  'playground.decision.assets.deletedStillReferenced':
+    'Removed from Assets, but the questions still reference {placeholders}. Adjust the questions as needed.'
 };

@@ -1,17 +1,19 @@
-import { QuestionCircleOutlined } from '@ant-design/icons';
-import { Tooltip, theme } from 'antd';
+import { CHART_COLORS } from '@/config/chart-colors';
+import HelpTooltip from '@/pages/llmodels/detail/components/help-tooltip';
+import { Flex, theme } from 'antd';
 import { createStyles } from 'antd-style';
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import echarts, { ECharts, EChartsCoreOption } from '../echarts';
-import { StagePoint, logDomain } from './metrics';
+import { StagePoint, isSloCapacityPoint, logDomain } from './metrics';
+import {
+  ReportChartData,
+  ReportDataToggle,
+  type ReportDataLabels
+} from './report-chart-data';
 
 // Echarts can't read CSS variables, so the chart palette lives here as hex.
 export const C = {
-  blue: '#2563eb',
-  amber: '#e0a800',
-  red: '#e5484d',
-  green: '#16a34a',
-  violet: '#7c3aed',
+  ...CHART_COLORS,
   gray: '#c8cfd8',
   // Reference lines (a configured target the measured line is compared against).
   // C.gray is an axis-pointer / hairline value — at 1.5:1 on white a data line
@@ -36,8 +38,6 @@ export const C = {
   // secondary text gets its own value and the right axis its own amber.
   text: '#8b939e',
   axis: '#e5e8ec'
-  // No gridline value here: it is the one colour that has to recede into the
-  // background behind it, so it comes from the theme token at render time.
 };
 
 type Getter = (p: StagePoint) => number | null;
@@ -70,6 +70,7 @@ export interface ChartSpec {
   title: string;
   note: string;
   yName: string;
+  yNameOffsetX?: number;
   /** Shared by axis ticks and the tooltip — one formatter, one rendering. */
   fmt: (v: number) => string;
   log?: boolean;
@@ -122,45 +123,24 @@ const useStyles = createStyles(({ css }) => ({
   card: css`
     background: var(--ant-color-bg-container);
     border: 1px solid var(--ant-color-border-secondary);
-    border-radius: var(--ant-border-radius);
-    padding: 12px 14px 6px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    .head {
-      display: flex;
-      align-items: baseline;
-      gap: 10px;
-    }
+    border-radius: var(--ant-border-radius-lg);
+    padding: var(--ant-padding);
     .head .meta {
       flex: 1;
       min-width: 0;
     }
     .head .t {
-      display: flex;
-      align-items: center;
-      gap: 6px;
       font-size: 13px;
       font-weight: 600;
       color: var(--ant-color-text);
     }
-    .head .n {
-      font-size: 12px;
-      color: var(--ant-color-text-tertiary);
-      line-height: 1.45;
-    }
-    .head .hint {
-      color: var(--ant-color-text-quaternary);
-      font-size: 12px;
-      cursor: help;
+    .head .t > span {
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
     .legend {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex: none;
-      flex-wrap: wrap;
-      justify-content: flex-end;
+      max-width: 100%;
+      padding-top: var(--ant-padding-xs);
     }
     .legend .li {
       display: inline-flex;
@@ -201,6 +181,9 @@ export const tooltipRows = (
 };
 
 interface Props {
+  onSelect?: (point: StagePoint) => void;
+  selectedId?: number | null;
+  dataLabels?: ReportDataLabels;
   spec: ChartSpec;
   points: StagePoint[];
   /** Tooltip header, e.g. "Concurrency 256" — no unit, the value carries it. */
@@ -208,19 +191,27 @@ interface Props {
   /** Categorical x-axis title, e.g. "Concurrency (requests)" — needs the unit,
    *  because the ticks are bare numbers. */
   loadAxisTitle: string;
-  loadDecimals: number;
+  markerLabels: {
+    primary: string;
+    peak: string;
+    primaryHint?: string;
+    peakHint?: string;
+  };
   logHint?: string;
   height?: number;
 }
 
-const buildOption = (
-  { spec, points, loadAxisName, loadAxisTitle, loadDecimals }: Props,
-  // Gridlines are the one part of the palette that cannot be a hex literal like
-  // the rest of `C`: they have to recede into whichever background is behind
-  // them, and a light-theme value reads as a set of bright solid rules in dark
-  // mode. Taken from the antd token so it tracks the theme, and dashed to match
-  // core-ui's charts.
-  splitLineColor: string
+export const buildStageChartOption = (
+  {
+    spec,
+    points,
+    loadAxisName,
+    loadAxisTitle,
+    markerLabels,
+    selectedId
+  }: Props,
+  splitLineColor: string,
+  axisLineColor = C.axis
 ): EChartsCoreOption => {
   const isValueX = !!spec.x;
   const num = (v: number | null) => (v == null ? null : v);
@@ -265,7 +256,7 @@ const buildOption = (
     return [base, span];
   });
 
-  const bestIdx = points.findIndex((p) => p.isBest);
+  const bestIdx = points.findIndex(isSloCapacityPoint);
   const peakIdx = points.findIndex((p) => p.isPeak);
 
   // A label centred on a mark that sits against an edge hangs half of itself off
@@ -297,7 +288,7 @@ const buildOption = (
           label: {
             show: true,
             position: 'end' as const,
-            formatter: '★ Best',
+            formatter: `★ ${markerLabels.primary}${points[bestIdx]?.isPeak ? ` · ${markerLabels.peak}` : ''}`,
             color: '#b8860b',
             fontSize: 11,
             fontWeight: 'bold' as const,
@@ -311,7 +302,7 @@ const buildOption = (
           },
           data: [
             {
-              xAxis: String(Number(points[bestIdx].load.toFixed(loadDecimals)))
+              xAxis: bestIdx
             }
           ]
         }
@@ -329,7 +320,26 @@ const buildOption = (
     name: s.name,
     type: 'line' as const,
     // One guide per chart, not one per line.
-    markLine: si === 0 ? bestGuide : undefined,
+    markLine:
+      si === 0
+        ? selectedId != null && points.some((point) => point.id === selectedId)
+          ? {
+              silent: true,
+              symbol: 'none',
+              label: { show: false },
+              lineStyle: { color: C.blue, width: 1.5, type: 'dashed' },
+              data: [
+                {
+                  xAxis: isValueX
+                    ? spec.x!.value(
+                        points.find((point) => point.id === selectedId)!
+                      )
+                    : points.findIndex((point) => point.id === selectedId)
+                }
+              ]
+            }
+          : bestGuide
+        : undefined,
     symbolSize: 5,
     // Dashed = a reference line (configured target, p99 tail). Drawn ABOVE the
     // solid measured lines: on a closed-loop run the actual value tracks its
@@ -369,11 +379,17 @@ const buildOption = (
       const atLeft = align === 'left';
       return {
         value,
+        symbol: isBest ? 'circle' : 'triangle',
         symbolSize: 8,
         itemStyle: { color: isBest ? '#f5a623' : C.green },
         label: {
           show: labelled,
-          formatter: isBest ? '★ Best' : 'Peak',
+          formatter: [
+            isSloCapacityPoint(p) ? `★ ${markerLabels.primary}` : '',
+            p.isPeak ? markerLabels.peak : ''
+          ]
+            .filter(Boolean)
+            .join(' · '),
           color: isBest ? '#b8860b' : C.green,
           fontSize: 11,
           fontWeight: 'bold' as const,
@@ -390,10 +406,6 @@ const buildOption = (
 
   const yAxis: Record<string, unknown> = {
     type: spec.log ? 'log' : 'value',
-    name: spec.yName,
-    nameLocation: 'middle',
-    nameGap: 46,
-    nameTextStyle: { color: C.text, fontSize: 12 },
     axisLine: { show: false },
     axisTick: { show: false },
     axisLabel: { color: C.text, formatter: (v: number) => spec.fmt(v) },
@@ -424,9 +436,16 @@ const buildOption = (
   const yAxis2 = spec.y2 && {
     type: 'value',
     name: spec.y2.name,
-    nameLocation: 'middle',
-    nameGap: 42,
-    nameTextStyle: { color: C.red, fontSize: 12 },
+    nameLocation: 'end',
+    nameRotate: 0,
+    nameGap: 28,
+    nameTextStyle: {
+      align: 'right',
+      verticalAlign: 'bottom',
+      padding: [0, -8, 0, 0],
+      color: C.red,
+      fontSize: 12
+    },
     min: 0,
     axisLine: { show: false },
     axisTick: { show: false },
@@ -450,12 +469,9 @@ const buildOption = (
     ? {
         type: spec.x!.log ? 'log' : 'value',
         name: spec.x!.title ?? spec.x!.name,
-        nameLocation: 'middle',
-        nameGap: 28,
-        nameTextStyle: { color: C.text, fontSize: 12 },
         axisTick: { show: false },
         axisLabel: { color: C.text, formatter: (v: number) => spec.x!.fmt(v) },
-        axisLine: { lineStyle: { color: C.axis } },
+        axisLine: { lineStyle: { color: axisLineColor } },
         splitLine: { show: false },
         ...(spec.x!.log
           ? logDomain(points.map((p) => spec.x!.value(p))) || {}
@@ -463,24 +479,37 @@ const buildOption = (
       }
     : {
         type: 'category',
-        data: points.map((p) => String(Number(p.load.toFixed(loadDecimals)))),
+        data: points.map((p) => String(p.load)),
         name: loadAxisTitle,
-        nameLocation: 'middle',
-        nameGap: 26,
-        nameTextStyle: { color: C.text, fontSize: 12 },
         axisTick: { show: false },
         axisLabel: { color: C.text },
-        axisLine: { lineStyle: { color: C.axis } },
+        axisLine: { lineStyle: { color: axisLineColor } },
         boundaryGap: false
       };
 
   return {
     animation: false,
-    // Top headroom is for the Best / Peak label: those points sit near the top of
-    // their own chart by definition, and a 'top'-positioned label on the highest
-    // point gets clipped by the plot edge without it.
-    grid: { left: 62, right: spec.y2 ? 56 : 14, top: 26, bottom: 44 },
-    xAxis,
+    grid: {
+      left: 4,
+      right: spec.y2 ? 4 : 14,
+      top: 44,
+      bottom: 32,
+      containLabel: true
+    },
+    // Anchor the name to the canvas edge so wide ticks cannot shift it.
+    graphic: {
+      type: 'text',
+      left: 4 + (spec.yNameOffsetX ?? 0),
+      top: 4,
+      silent: true,
+      style: { text: spec.yName, fill: C.text, fontSize: 12 }
+    },
+    xAxis: {
+      ...xAxis,
+      nameLocation: 'middle',
+      nameGap: 34,
+      nameTextStyle: { color: C.text, fontSize: 12 }
+    },
     yAxis: yAxis2 ? [yAxis, yAxis2] : yAxis,
     tooltip: {
       trigger: 'axis',
@@ -501,13 +530,15 @@ const buildOption = (
         // concurrency and the reader otherwise has no way back to "which stage is
         // this?". Naming only the x metric there left the frontier unreadable: a
         // dot at 34.95k tok/s could be any rate in the sweep.
-        const tag =
-          spec.marks && p.isBest
-            ? '  ★ Best'
-            : spec.marks && p.isPeak
-              ? '  Peak'
-              : '';
-        const header = `${loadAxisName} ${Number(p.load.toFixed(loadDecimals))}${tag}`;
+        const tag = spec.marks
+          ? [
+              isSloCapacityPoint(p) ? `★ ${markerLabels.primary}` : '',
+              p.isPeak ? markerLabels.peak : ''
+            ]
+              .filter(Boolean)
+              .join(' · ')
+          : '';
+        const header = `${loadAxisName} ${p.load}${tag ? ` · ${tag}` : ''}`;
         const rows: Array<{ color: string; label: string }> = [];
         if (isValueX) {
           // Moved out of the header rather than dropped: it is still the position
@@ -542,6 +573,12 @@ const buildOption = (
           });
         });
         rows.push(...(spec.tooltipExtra?.(p) ?? []));
+        if (spec.marks && isSloCapacityPoint(p) && markerLabels.primaryHint) {
+          rows.push({ color: C.amber, label: markerLabels.primaryHint });
+        }
+        if (spec.marks && p.isPeak && markerLabels.peakHint) {
+          rows.push({ color: C.green, label: markerLabels.peakHint });
+        }
         return tooltipRows(rows, header);
       }
     },
@@ -557,24 +594,35 @@ const buildOption = (
  */
 const StageChart: React.FC<Props> = (props) => {
   const { styles } = useStyles();
-  const { spec, points, logHint, height = 200 } = props;
+  const { spec, points, logHint, height = 228 } = props;
+  const [table, setTable] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const inst = useRef<ECharts | null>(null);
   const { token } = theme.useToken();
+  const axisLineColor =
+    'darkMode' in token && token.darkMode ? token.colorBorder : C.axis;
 
   useEffect(() => {
     if (!ref.current) return;
     if (!inst.current) inst.current = echarts.init(ref.current);
-    inst.current.setOption(buildOption(props, token.colorBorder), true);
+    inst.current.setOption(
+      buildStageChartOption(props, token.colorBorder, axisLineColor),
+      true
+    );
+    inst.current.off('click');
+    inst.current.on('click', (event: any) => {
+      const point = points[event.dataIndex];
+      if (point) props.onSelect?.(point);
+    });
     inst.current.resize();
-  }, [props, token.colorBorder]);
+  }, [props, token.colorBorder, axisLineColor, table]);
 
   useEffect(() => {
     if (!ref.current) return;
     const ro = new ResizeObserver(() => inst.current?.resize());
     ro.observe(ref.current);
     return () => ro.disconnect();
-  }, []);
+  }, [table]);
 
   useEffect(
     () => () => {
@@ -603,30 +651,91 @@ const StageChart: React.FC<Props> = (props) => {
   ];
 
   return (
-    <div className={styles.card}>
-      <div className="head">
+    <Flex
+      component="section"
+      aria-label={spec.title}
+      vertical
+      gap={8}
+      className={styles.card}
+    >
+      <Flex align="flex-start" justify="space-between" gap={8} className="head">
         <div className="meta">
-          <div className="t">
+          <Flex align="baseline" gap={4} className="t">
             <span>{spec.title}</span>
-            {spec.log && logHint && (
-              <Tooltip title={logHint}>
-                <QuestionCircleOutlined className="hint" />
-              </Tooltip>
+            {(spec.note || (spec.log && logHint)) && (
+              <HelpTooltip
+                label={spec.title}
+                content={
+                  <Flex vertical gap={8}>
+                    {spec.note && <span>{spec.note}</span>}
+                    {spec.log && logHint && <span>{logHint}</span>}
+                  </Flex>
+                }
+              />
             )}
-          </div>
-          <div className="n">{spec.note}</div>
+          </Flex>
         </div>
-        <div className="legend">
+        {props.dataLabels && (
+          <ReportDataToggle
+            table={table}
+            labels={props.dataLabels}
+            onToggle={() => {
+              inst.current?.dispose();
+              inst.current = null;
+              setTable(!table);
+            }}
+          />
+        )}
+      </Flex>
+      {table ? (
+        <ReportChartData
+          points={points}
+          selectedId={props.selectedId}
+          onSelect={props.onSelect}
+          loadAxisName={props.loadAxisName}
+          columns={[
+            ...spec.series.map((series) => ({
+              key: series.name,
+              title: series.name,
+              value: series.value,
+              format: spec.fmt
+            })),
+            ...(spec.bands || []).flatMap((band) => [
+              {
+                key: `${band.name}-lo`,
+                title: `${band.name} · ${props.dataLabels?.lower || 'Lower bound'}`,
+                value: band.lo,
+                format: spec.fmt
+              },
+              {
+                key: `${band.name}-hi`,
+                title: `${band.name} · ${props.dataLabels?.upper || 'Upper bound'}`,
+                value: band.hi,
+                format: spec.fmt
+              }
+            ]),
+            ...(spec.y2?.series || []).map((series) => ({
+              key: series.name,
+              title: series.name,
+              value: series.value,
+              format: spec.y2!.fmt
+            }))
+          ]}
+        />
+      ) : (
+        <div ref={ref} style={{ width: '100%', height, marginTop: 'auto' }} />
+      )}
+      {!table && (
+        <Flex gap={12} wrap align="center" className="legend">
           {legend.map((l) => (
             <span className="li" key={l.name}>
               {l.node}
               {l.name}
             </span>
           ))}
-        </div>
-      </div>
-      <div ref={ref} style={{ width: '100%', height }} />
-    </div>
+        </Flex>
+      )}
+    </Flex>
   );
 };
 

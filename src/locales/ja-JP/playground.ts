@@ -1,4 +1,8 @@
 export default {
+  'playground.image.compare.invalidParameters':
+    '次のパラメーターを確認してください：{fields}。',
+  'playground.image.compare.applyFailed':
+    '次のモデルにパラメーターを適用できませんでした：{models}。',
   'playground.system.tips': 'システム指示をここに入力してください',
   'playground.title': 'プレイグラウンド',
   'playground.system': 'システム',
@@ -183,5 +187,44 @@ export default {
   'playground.params.refAudio.vectorMode': '話者埋め込みのみ使用（ICL なし）',
   'playground.params.streamMode': 'ストリーミングを有効にする',
   'playground.speech.rules.refAudio':
-    '参照音声の文字起こし、または話者埋め込みのいずれかを設定してください。'
+    '参照音声の文字起こし、または話者埋め込みのいずれかを設定してください。',
+  'playground.decision.state': '状態',
+  'playground.decision.state.tooltip':
+    'プレーンテキスト、または JSON オブジェクト/配列（例：チャットメッセージ）。判断の対象となる状況を記述します。',
+  'playground.decision.state.invalidJson': 'JSON が無効です: {message}',
+  'playground.decision.state.required': '状態を入力してください。',
+  'playground.decision.run.noModel': '実行するにはモデルを選択してください。',
+  'playground.decision.run': '判断を実行',
+  'playground.decision.run.scope':
+    '現在の状態とすべての質問で判断を実行します。',
+  'playground.decision.answers.expand': '回答を展開',
+  'playground.decision.answers.collapse': '回答を折りたたむ',
+  'playground.decision.answers.resize': '回答パネルの高さを調整',
+  'playground.decision.answers.resize.tooltip':
+    'ドラッグまたは矢印キーで高さを調整します。',
+  'playground.decision.questions': '質問',
+  'playground.decision.questions.type.choice': '選択',
+  'playground.decision.questions.type.score': '評価',
+  'playground.decision.questions.type.noul': 'はい／いいえ',
+  'playground.decision.questions.format': 'フォーマット',
+  'playground.decision.questions.invalidJson': 'JSON が無効です: {message}',
+  'playground.decision.questions.notObject':
+    '質問は JSON オブジェクトである必要があります。',
+  'playground.decision.answers': '回答',
+  'playground.decision.answers.placeholder':
+    '判断を実行すると、結果が表示されます。',
+  'playground.decision.answers.empty': 'レスポンスに回答が含まれていません。',
+  'playground.decision.answer.choice': '選択',
+  'playground.decision.answer.score': 'スコア',
+  'playground.decision.answer.confidence': '信頼度',
+  'playground.decision.images.upload': '画像',
+  'playground.decision.images.copyPlaceholder': 'プレースホルダーをコピー',
+  'playground.decision.images.notReferenced': '未参照',
+  'playground.decision.assets': 'アセット',
+  'playground.decision.assets.tooltip':
+    'assets マップとして送信される画像。state または questions(指示・基準)の任意の文字列内でプレースホルダー(例: img-1)で参照します。',
+  'playground.decision.assets.empty':
+    'アセットはありません。画像をアップロードすると img-N で参照できます。',
+  'playground.decision.assets.deletedStillReferenced':
+    'Assets から削除しましたが、Questions ではまだ {placeholders} が参照されています。必要に応じて質問を調整してください。'
 };
